@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>fig-mac-in-mac</title>
+<style>html,body{margin:0;background:#fff}svg{display:block}</style>
+</head>
+<body>
+<svg width="1000" height="520" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif">
+  <rect width="1000" height="520" fill="#fff"/>
+
+  <text x="48" y="58" font-size="23" font-weight="700" fill="#0f172a">双 MAC 头：MAC-in-MAC（802.1ah）</text>
+  <text x="48" y="84" font-size="13.5" fill="#64748b">同一个以太网帧里出现了两层 MAC——和双 IP 一模一样的病，本模型一眼放得下</text>
+  <line x1="48" y1="102" x2="952" y2="102" stroke="#e2e8f0"/>
+
+  <!-- row A: outer -->
+  <text x="48" y="130" font-size="12" fill="#64748b">外层以太网头（运营商骨干）</text>
+  <g>
+    <rect x="48" y="140" width="130" height="72" fill="#eff6ff" stroke="#bfdbfe"/>
+    <rect x="178" y="140" width="130" height="72" fill="#eff6ff" stroke="#bfdbfe"/>
+    <rect x="308" y="140" width="130" height="72" fill="#eff6ff" stroke="#bfdbfe"/>
+    <rect x="438" y="140" width="250" height="72" fill="#ede9fe" stroke="#ddd6fe"/>
+    <text x="113" y="170" font-size="12.5" text-anchor="middle" fill="#0f172a">B-DA（6 字节）</text>
+    <text x="113" y="190" font-size="11" text-anchor="middle" fill="#64748b">骨干目的 MAC</text>
+    <text x="243" y="170" font-size="12.5" text-anchor="middle" fill="#0f172a">B-SA（6 字节）</text>
+    <text x="243" y="190" font-size="11" text-anchor="middle" fill="#64748b">骨干源 MAC</text>
+    <text x="373" y="170" font-size="12.5" text-anchor="middle" fill="#0f172a">0x88E7</text>
+    <text x="373" y="190" font-size="11" text-anchor="middle" fill="#64748b">B-MAC 类型</text>
+    <text x="563" y="170" font-size="12.5" text-anchor="middle" fill="#5b21b6">I-TAG / I-SID（24 位）</text>
+    <text x="563" y="190" font-size="11" text-anchor="middle" fill="#7c3aed">复用键：一条骨干分多客户</text>
+  </g>
+
+  <text x="48" y="240" font-size="12" fill="#475569">客户帧被原样装进外层帧的数据区——外层帧的「载荷」，就是一整个以太网帧</text>
+
+  <!-- row B: inner -->
+  <text x="48" y="278" font-size="12" fill="#64748b">内层以太网帧（客户自己的链路）</text>
+  <g>
+    <rect x="48" y="288" width="130" height="72" fill="#fdf2f8" stroke="#fbcfe8"/>
+    <rect x="178" y="288" width="130" height="72" fill="#fdf2f8" stroke="#fbcfe8"/>
+    <rect x="308" y="288" width="100" height="72" fill="#fdf2f8" stroke="#fbcfe8"/>
+    <rect x="408" y="288" width="100" height="72" fill="#fdf2f8" stroke="#fbcfe8"/>
+    <rect x="508" y="288" width="180" height="72" fill="#fdf2f8" stroke="#fbcfe8"/>
+    <text x="113" y="318" font-size="12.5" text-anchor="middle" fill="#0f172a">C-DA（6 字节）</text>
+    <text x="113" y="338" font-size="11" text-anchor="middle" fill="#64748b">客户目的 MAC</text>
+    <text x="243" y="318" font-size="12.5" text-anchor="middle" fill="#0f172a">C-SA（6 字节）</text>
+    <text x="243" y="338" font-size="11" text-anchor="middle" fill="#64748b">客户源 MAC</text>
+    <text x="358" y="318" font-size="12.5" text-anchor="middle" fill="#0f172a">C-TAG</text>
+    <text x="358" y="338" font-size="11" text-anchor="middle" fill="#64748b">（可选）</text>
+    <text x="458" y="318" font-size="12.5" text-anchor="middle" fill="#0f172a">0x0800</text>
+    <text x="458" y="338" font-size="11" text-anchor="middle" fill="#64748b">客户类型</text>
+    <text x="598" y="318" font-size="12.5" text-anchor="middle" fill="#0f172a">客户载荷 …</text>
+    <text x="598" y="338" font-size="11" text-anchor="middle" fill="#64748b">客户的整条链路栈</text>
+  </g>
+
+  <!-- right chips -->
+  <g>
+    <rect x="712" y="140" width="240" height="56" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="728" y="164" font-size="12.5" font-weight="700" fill="#0f172a">承载层（外部）</text>
+    <text x="728" y="182" font-size="11" fill="#64748b">外层以太网＝本协议调用的那条链路</text>
+
+    <rect x="712" y="218" width="240" height="56" rx="10" fill="#f5f3ff" stroke="#ddd6fe"/>
+    <text x="728" y="242" font-size="12.5" font-weight="700" fill="#5b21b6">复用层</text>
+    <text x="728" y="260" font-size="11" fill="#7c3aed">I-SID 是这个协议的复用键</text>
+
+    <rect x="712" y="296" width="240" height="56" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="728" y="320" font-size="12.5" font-weight="700" fill="#0f172a">载荷层（外部）</text>
+    <text x="728" y="338" font-size="11" fill="#64748b">内层以太网＝客户的一整条栈</text>
+  </g>
+
+  <text x="48" y="440" font-size="12.5" fill="#475569">落位（§7 速查表第 2 行）：外层以太网 = 承载；I-SID = 复用层；内层客户帧 = 载荷（一整条客户链路栈）。</text>
+  <text x="48" y="466" font-size="12.5" fill="#475569">「两个 MAC 头」与「两个 IP 头」是同一种病：本协议把对方的整条栈当载荷或承载，而自己占中间六格。</text>
+</svg>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>fig-icmp</title>
+<style>html,body{margin:0;background:#fff}svg{display:block}</style>
+</head>
+<body>
+<svg width="1000" height="430" viewBox="0 0 1000 430" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif">
+  <rect width="1000" height="430" fill="#fff"/>
+
+  <text x="48" y="58" font-size="23" font-weight="700" fill="#0f172a">ICMP：IP 这台机器上的三根线</text>
+  <text x="48" y="84" font-size="13.5" fill="#64748b">它不是一层——是 IP 的转发面（差错回送）、控制面（回显 / 重定向），还有一个复用键（协议号 1）</text>
+  <line x1="48" y1="102" x2="952" y2="102" stroke="#e2e8f0"/>
+
+  <!-- card 1 -->
+  <rect x="48" y="124" width="280" height="210" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="66" y="154" font-size="13.5" font-weight="700" fill="#0f172a">① 转发面｜差错回送</text>
+  <rect x="66" y="176" width="58" height="30" rx="6" fill="#fff" stroke="#cbd5e1"/>
+  <text x="95" y="196" font-size="12" text-anchor="middle" fill="#0f172a">A</text>
+  <rect x="154" y="176" width="60" height="30" rx="6" fill="#fff" stroke="#cbd5e1"/>
+  <text x="184" y="196" font-size="12" text-anchor="middle" fill="#0f172a">R</text>
+  <rect x="244" y="176" width="58" height="30" rx="6" fill="#fff" stroke="#cbd5e1"/>
+  <text x="273" y="196" font-size="12" text-anchor="middle" fill="#0f172a">B</text>
+  <line x1="124" y1="191" x2="150" y2="191" stroke="#94a3b8" stroke-width="1.4"/>
+  <line x1="214" y1="191" x2="240" y2="191" stroke="#94a3b8" stroke-width="1.4"/>
+  <line x1="227" y1="183" x2="235" y2="199" stroke="#dc2626" stroke-width="1.6"/>
+  <line x1="235" y1="183" x2="227" y2="199" stroke="#dc2626" stroke-width="1.6"/>
+  <path d="M184 210 L184 236 L95 236 L95 210" fill="none" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <polygon points="95,214 90,224 100,224" fill="#dc2626"/>
+  <text x="66" y="258" font-size="11" fill="#dc2626">ICMP 差错（Type 3 目的不可达）</text>
+  <text x="66" y="286" font-size="12.5" fill="#475569">转发失败时，路由器自己回一张差错单；</text>
+  <text x="66" y="306" font-size="12.5" fill="#475569">不另设槽位——它就是 IP 转发面的一部分。</text>
+
+  <!-- card 2 -->
+  <rect x="360" y="124" width="280" height="210" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="378" y="154" font-size="13.5" font-weight="700" fill="#0f172a">② 控制面｜回显 / 重定向</text>
+  <rect x="378" y="176" width="58" height="30" rx="6" fill="#fff" stroke="#cbd5e1"/>
+  <text x="407" y="196" font-size="12" text-anchor="middle" fill="#0f172a">A</text>
+  <rect x="556" y="176" width="58" height="30" rx="6" fill="#fff" stroke="#cbd5e1"/>
+  <text x="585" y="196" font-size="12" text-anchor="middle" fill="#0f172a">B</text>
+  <line x1="436" y1="184" x2="552" y2="184" stroke="#2563eb" stroke-width="1.4"/>
+  <polygon points="552,180 544,184 552,188" fill="#2563eb"/>
+  <line x1="552" y1="204" x2="436" y2="204" stroke="#7c3aed" stroke-width="1.4"/>
+  <polygon points="436,200 444,204 436,208" fill="#7c3aed"/>
+  <text x="378" y="230" font-size="11" fill="#2563eb">echo request（Type 8）</text>
+  <text x="378" y="248" font-size="11" fill="#7c3aed">echo reply（Type 0）</text>
+  <text x="378" y="286" font-size="12.5" fill="#475569">ping / traceroute 与重定向，是 IP 这张网络的</text>
+  <text x="378" y="306" font-size="12.5" fill="#475569">管理动作，同样不占独立槽位。</text>
+
+  <!-- card 3 -->
+  <rect x="672" y="124" width="280" height="210" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="690" y="154" font-size="13.5" font-weight="700" fill="#0f172a">③ 复用键｜协议号 1</text>
+  <rect x="690" y="176" width="52" height="30" fill="#fff" stroke="#cbd5e1"/>
+  <text x="716" y="195" font-size="10.5" text-anchor="middle" fill="#475569">版本 4</text>
+  <rect x="742" y="176" width="52" height="30" fill="#fff" stroke="#cbd5e1"/>
+  <text x="768" y="195" font-size="10.5" text-anchor="middle" fill="#475569">首部长度</text>
+  <rect x="794" y="176" width="52" height="30" fill="#fff" stroke="#cbd5e1"/>
+  <text x="820" y="195" font-size="10.5" text-anchor="middle" fill="#475569">…</text>
+  <rect x="846" y="176" width="60" height="30" fill="#ede9fe" stroke="#c4b5fd"/>
+  <text x="876" y="195" font-size="10.5" text-anchor="middle" fill="#5b21b6">协议 = 1</text>
+  <rect x="906" y="176" width="30" height="30" fill="#fff" stroke="#cbd5e1"/>
+  <path d="M876 206 L876 224" stroke="#7c3aed" stroke-width="1.3"/>
+  <polygon points="872,224 876,232 880,224" fill="#7c3aed"/>
+  <text x="690" y="252" font-size="10.5" fill="#7c3aed">→ 交给 ICMP 处理</text>
+  <text x="690" y="286" font-size="12.5" fill="#475569">1 = ICMP，6 = TCP，17 = UDP：</text>
+  <text x="690" y="306" font-size="12.5" fill="#475569">同一个「协议」字段，正是复用键。</text>
+
+  <text x="48" y="372" font-size="12.5" fill="#475569">落位（§7 速查表第 4 行）：ICMP = IP 的转发面 + 控制面 + 复用键。它与 ARP 一样——</text>
+  <text x="48" y="396" font-size="12.5" fill="#475569">「不是层」与「八格俱全」可以同时为真：八格里干活的那几格，是它自己的。</text>
+</svg>
+</body>
+</html>
