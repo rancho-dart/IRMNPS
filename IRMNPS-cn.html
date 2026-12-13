@@ -3722,7 +3722,14 @@
 
                 // 禁用过渡并等待两帧，确保悬停/选中后的布局已为最终状态
                 container.classList.add('exporting');
-                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+                // 注意：标签页在后台时 requestAnimationFrame 会被节流甚至不触发，
+                // 这里加一个 setTimeout 兜底，避免"生成中…"永远卡住。
+                await new Promise(r => {
+                    let done = false;
+                    const fin = () => { if (!done) { done = true; r(); } };
+                    requestAnimationFrame(() => requestAnimationFrame(fin));
+                    setTimeout(fin, 120);
+                });
 
                 // 用 SVG foreignObject 承载克隆的容器
                 const rect = container.getBoundingClientRect();
@@ -3983,6 +3990,9 @@
         expandAllToggle.checked = false;
         expandAll = false;
         applyExpandAll();
+        // 按初始承载模式落一次显隐：HTML 里隧道层默认没有 hidden 属性，
+        // 不落这一步，首屏（光纤模式）会把 ESP / 外层 IP 一起画出来。
+        applyBearer(currentMode());
 
         const stackTabVisible = () => document.getElementById('tab-stack').classList.contains('active');
         if (stackTabVisible()) {
