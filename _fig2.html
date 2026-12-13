@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>图 2：八个槽位</title>
+<style>
+  html,body{margin:0;padding:0;background:#fff;font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;}
+  #fig{display:block;width:1000px;height:580px;background:#fff;}
+</style>
+</head>
+<body>
+<div id="fig"></div>
+<script>
+const SANS = '"Noto Sans SC","Microsoft YaHei",sans-serif';
+const MONO = '"JetBrains Mono",Consolas,monospace';
+
+const slots = [
+  { key:'payload', name:'载荷层（外部）', desc:'上面那条栈整体——不解析、不操纵（我是被运的货）', role:true,  color:'#94a3b8' },
+  { key:'svc',     name:'服务接口层',     desc:'向上承诺：怎么调我、带什么参数、承诺什么、上限多少',     role:false, color:'#f6b0c0' },
+  { key:'net',     name:'网络层',         desc:'在间接相邻的节点之间转发与寻址',                     role:false, color:'#2563eb' },
+  { key:'single',  name:'单链路层',       desc:'解复用后「这一条」自己的账：序号、密钥、窗口、重传',   role:false, color:'#d97706' },
+  { key:'mux',     name:'复用层',         desc:'凭一个键，把一条承载数成多条',                       role:false, color:'#7c3aed' },
+  { key:'agg',     name:'聚合链路层',     desc:'多条收口成一条交给承载：封装、校验、聚合增强',         role:false, color:'#0ea5a4' },
+  { key:'call',    name:'承载调用层',     desc:'向下调用承载：按它声明的参数去调，不打听它怎么载',     role:false, color:'#34bdf3' },
+  { key:'bearer',  name:'承载层（外部）', desc:'下面那条栈整体——知道它能载，不知道它怎么载',         role:true,  color:'#94a3b8' },
+];
+
+const W = 1000, rowH = 46, gap = 4, x0 = 120, x1 = 640;
+const rowsTop = 96;
+const inner = slots.slice(1, 7);
+
+let rowsSvg = '';
+slots.forEach((s, i) => {
+  const y = rowsTop + i * (rowH + gap);
+  const dashed = s.role;
+  const band = s.role
+    ? `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="${rowH}" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5 4"/>`
+    : `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="${rowH}" rx="6" fill="#fff" stroke="#cbd5e1"/>`;
+  const bar = `<rect x="${x0}" y="${y + 4}" width="3" height="${rowH - 8}" fill="${s.color}" opacity="0.9"/>`;
+  const nameColor = s.role ? '#64748b' : '#0f172a';
+  rowsSvg += band + bar
+    + `<text x="${x0 + 16}" y="${y + rowH / 2 + 5}" font-family="${SANS}" font-size="14" font-weight="700" fill="${nameColor}">${s.name}</text>`
+    + `<text x="${x0 + 182}" y="${y + rowH / 2 + 5}" font-family="${SANS}" font-size="13" fill="#334155">${s.desc}</text>`;
+});
+
+// 内部六格的括号与标注
+const innerTop = rowsTop + (rowH + gap);
+const innerBottom = rowsTop + 6 * (rowH + gap) + rowH;
+const bracketX = x1 + 18;
+
+// 上下箭头
+const topRowY = rowsTop + rowH / 2;
+const botRowY = rowsTop + 7 * (rowH + gap) + rowH / 2;
+const arrowSvg = `
+  <line x1="${x0 - 24}" y1="${topRowY + 16}" x2="${x0 - 24}" y2="${topRowY - 14}" stroke="#94a3b8" stroke-width="1.6"/>
+  <path d="M ${x0 - 30} ${topRowY - 10} L ${x0 - 24} ${topRowY - 18} L ${x0 - 18} ${topRowY - 10}" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+  <text x="${x0 - 24}" y="${topRowY + 30}" font-family="${SANS}" font-size="11" fill="#94a3b8" text-anchor="middle">上面</text>
+
+  <line x1="${x0 - 24}" y1="${botRowY - 16}" x2="${x0 - 24}" y2="${botRowY + 14}" stroke="#94a3b8" stroke-width="1.6"/>
+  <path d="M ${x0 - 30} ${botRowY + 10} L ${x0 - 24} ${botRowY + 18} L ${x0 - 18} ${botRowY + 10}" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+  <text x="${x0 - 24}" y="${botRowY - 22}" font-family="${SANS}" font-size="11" fill="#94a3b8" text-anchor="middle">下面</text>
+`;
+
+const captionSvg = `
+  <text x="${x0}" y="${rowsTop + 8 * (rowH + gap) + 40}" font-family="${SANS}" font-size="13" fill="#475569">
+    <tspan font-weight="700">六格</tspan>是本协议自己的活；<tspan font-weight="700">上下两格</tspan>是看出去的另一条栈——同一副骨架递归下去。
+  </text>
+  <text x="${x0}" y="${rowsTop + 8 * (rowH + gap) + 64}" font-family="${SANS}" font-size="13" fill="#475569">
+    站在谁的立场，就把谁放在<tspan font-weight="700">中间六格</tspan>里；它看到的不是协议名，而是<tspan font-weight="700">一个服务、一条链路、一堆参数</tspan>。
+  </text>
+`;
+
+const svg = `
+<svg id="fig-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 580" width="${W}" height="580">
+  <rect x="0" y="0" width="${W}" height="580" fill="#ffffff"/>
+  <text x="${x0}" y="40" font-family="${SANS}" font-size="20" font-weight="700" fill="#0f172a">协议的通用层次：八个槽位</text>
+  <text x="${x0}" y="66" font-family="${SANS}" font-size="13" fill="#475569">同一副骨架，递归三圈：以太网、IP、光纤各长一副；换一层站，只是换中间那六格的填法。</text>
+  ${arrowSvg}
+  ${rowsSvg}
+  ${captionSvg}
+</svg>`;
+
+document.getElementById('fig').innerHTML = svg;
+</script>
+</body>
+</html>
