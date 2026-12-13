@@ -1,2 +1,4 @@
 # 忽略所有 zip 压缩包
 *.zip
+
+_tmp_serve.py
