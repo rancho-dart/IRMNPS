@@ -18,12 +18,12 @@
   </defs>
 
   <!-- header -->
-  <text x="32" y="44" font-size="22" font-weight="700" fill="#111827">同一副八格骨架，三副皮囊</text>
-  <text x="32" y="72" font-size="14" fill="#4b5563">光纤 / 铜线 / 无线 —— 链变长了、变短了，格子还是那八格</text>
+  <text x="32" y="44" font-size="22" font-weight="700" fill="#111827">同一副骨架，三副皮囊</text>
+  <text x="32" y="72" font-size="14" fill="#4b5563">光纤 / 铜线 / 无线 —— 链变长了、变短了，骨架不变</text>
   <line x1="32" y1="90" x2="968" y2="90" stroke="#e5e7eb" stroke-width="1"/>
 
   <!-- left: the skeleton -->
-  <text x="32" y="124" font-size="14.5" font-weight="600" fill="#111827">每一个协议框，都长着这八格</text>
+  <text x="32" y="124" font-size="14.5" font-weight="600" fill="#111827">认领复用的协议框，都长着这八格</text>
 
   <!-- 8 rows -->
   <!-- row 1 -->
@@ -49,8 +49,8 @@
   <!-- row 5 -->
   <rect x="32" y="324" width="400" height="46" fill="#ffffff" stroke="#e5e7eb"/>
   <rect x="32" y="324" width="5" height="46" fill="#f472b6"/>
-  <text x="48" y="345" font-size="14" font-weight="600" fill="#111827">复用层</text>
-  <text x="48" y="362" font-size="12" fill="#6b7280">把下层的一条承载，劈成上层的多条</text>
+  <text x="48" y="345" font-size="14" font-weight="600" fill="#111827">链路复用层</text>
+  <text x="48" y="362" font-size="12" fill="#6b7280">按标签键，把一条承载分出多条本层通道</text>
   <!-- row 6 -->
   <rect x="32" y="370" width="400" height="46" fill="#fafafa" stroke="#e5e7eb"/>
   <rect x="32" y="370" width="5" height="46" fill="#a78bfa"/>
@@ -68,6 +68,7 @@
   <text x="48" y="500" font-size="12" fill="#6b7280">下面那条栈整体 —— 知道它能承载，不知道它怎么载</text>
 
   <text x="32" y="528" font-size="12" font-style="italic" fill="#6b7280">上、下两格是角色：指向另一整条栈，本协议只当黑盒用。</text>
+  <text x="32" y="546" font-size="12" font-style="italic" fill="#6b7280">不认领复用的协议（如 IP、TLS、编码调制）：链路族不裂变，只有一格「链路层」。</text>
 
   <!-- right: three chains -->
   <!-- column headers -->
@@ -92,10 +93,9 @@
     <text x="486" y="236" font-size="13.5" font-weight="600" fill="#111827">编码调制（光）</text>
     <text x="486" y="254" font-size="11.5" fill="#64748b">线路编码</text>
     <g transform="translate(600,227)">
-      <rect y="0"  width="8" height="2" fill="#818cf8"/><rect y="3"  width="8" height="2" fill="#60a5fa"/>
-      <rect y="6"  width="8" height="2" fill="#4ade80"/><rect y="9"  width="8" height="2" fill="#fbbf24"/>
-      <rect y="12" width="8" height="2" fill="#f472b6"/><rect y="15" width="8" height="2" fill="#a78bfa"/>
-      <rect y="18" width="8" height="2" fill="#fb923c"/><rect y="21" width="8" height="2" fill="#9ca3af"/>
+      <rect y="3"  width="8" height="2" fill="#818cf8"/><rect y="6"  width="8" height="2" fill="#60a5fa"/>
+      <rect y="9"  width="8" height="2" fill="#4ade80"/><rect y="12" width="8" height="2" fill="#fbbf24"/>
+      <rect y="15" width="8" height="2" fill="#fb923c"/><rect y="18" width="8" height="2" fill="#9ca3af"/>
     </g>
     <line x1="545" y1="268" x2="545" y2="282" stroke="#94a3b8" marker-end="url(#arr)"/>
 
@@ -114,10 +114,9 @@
     <text x="486" y="380" font-size="13.5" font-weight="600" fill="#111827">光纤</text>
     <text x="486" y="398" font-size="11.5" fill="#64748b">点对点纤芯</text>
     <g transform="translate(600,371)">
-      <rect y="0"  width="8" height="2" fill="#818cf8"/><rect y="3"  width="8" height="2" fill="#60a5fa"/>
-      <rect y="6"  width="8" height="2" fill="#4ade80"/><rect y="9"  width="8" height="2" fill="#fbbf24"/>
-      <rect y="12" width="8" height="2" fill="#f472b6"/><rect y="15" width="8" height="2" fill="#a78bfa"/>
-      <rect y="18" width="8" height="2" fill="#fb923c"/><rect y="21" width="8" height="2" fill="#9ca3af"/>
+      <rect y="3"  width="8" height="2" fill="#818cf8"/><rect y="6"  width="8" height="2" fill="#60a5fa"/>
+      <rect y="9"  width="8" height="2" fill="#4ade80"/><rect y="12" width="8" height="2" fill="#fbbf24"/>
+      <rect y="15" width="8" height="2" fill="#fb923c"/><rect y="18" width="8" height="2" fill="#9ca3af"/>
     </g>
     <text x="545" y="432" font-size="11.5" fill="#94a3b8" text-anchor="middle">递归终点：不再向下要接口</text>
   </g>
@@ -139,10 +138,9 @@
     <text x="656" y="236" font-size="13.5" font-weight="600" fill="#111827">编码调制（基带）</text>
     <text x="656" y="254" font-size="11.5" fill="#64748b">线路编码</text>
     <g transform="translate(770,227)">
-      <rect y="0"  width="8" height="2" fill="#818cf8"/><rect y="3"  width="8" height="2" fill="#60a5fa"/>
-      <rect y="6"  width="8" height="2" fill="#4ade80"/><rect y="9"  width="8" height="2" fill="#fbbf24"/>
-      <rect y="12" width="8" height="2" fill="#f472b6"/><rect y="15" width="8" height="2" fill="#a78bfa"/>
-      <rect y="18" width="8" height="2" fill="#fb923c"/><rect y="21" width="8" height="2" fill="#9ca3af"/>
+      <rect y="3"  width="8" height="2" fill="#818cf8"/><rect y="6"  width="8" height="2" fill="#60a5fa"/>
+      <rect y="9"  width="8" height="2" fill="#4ade80"/><rect y="12" width="8" height="2" fill="#fbbf24"/>
+      <rect y="15" width="8" height="2" fill="#fb923c"/><rect y="18" width="8" height="2" fill="#9ca3af"/>
     </g>
     <line x1="715" y1="268" x2="715" y2="282" stroke="#94a3b8" marker-end="url(#arr)"/>
 
@@ -150,10 +148,9 @@
     <text x="656" y="308" font-size="13.5" font-weight="600" fill="#111827">同轴总线</text>
     <text x="656" y="326" font-size="11.5" fill="#64748b">共享介质</text>
     <g transform="translate(770,299)">
-      <rect y="0"  width="8" height="2" fill="#818cf8"/><rect y="3"  width="8" height="2" fill="#60a5fa"/>
-      <rect y="6"  width="8" height="2" fill="#4ade80"/><rect y="9"  width="8" height="2" fill="#fbbf24"/>
-      <rect y="12" width="8" height="2" fill="#f472b6"/><rect y="15" width="8" height="2" fill="#a78bfa"/>
-      <rect y="18" width="8" height="2" fill="#fb923c"/><rect y="21" width="8" height="2" fill="#9ca3af"/>
+      <rect y="3"  width="8" height="2" fill="#818cf8"/><rect y="6"  width="8" height="2" fill="#60a5fa"/>
+      <rect y="9"  width="8" height="2" fill="#4ade80"/><rect y="12" width="8" height="2" fill="#fbbf24"/>
+      <rect y="15" width="8" height="2" fill="#fb923c"/><rect y="18" width="8" height="2" fill="#9ca3af"/>
     </g>
     <text x="715" y="360" font-size="11.5" fill="#94a3b8" text-anchor="middle">递归终点：不再向下要接口</text>
   </g>
@@ -197,10 +194,9 @@
     <text x="826" y="380" font-size="13.5" font-weight="600" fill="#111827">无线电波</text>
     <text x="826" y="398" font-size="11.5" fill="#64748b">共享空口</text>
     <g transform="translate(940,371)">
-      <rect y="0"  width="8" height="2" fill="#818cf8"/><rect y="3"  width="8" height="2" fill="#60a5fa"/>
-      <rect y="6"  width="8" height="2" fill="#4ade80"/><rect y="9"  width="8" height="2" fill="#fbbf24"/>
-      <rect y="12" width="8" height="2" fill="#f472b6"/><rect y="15" width="8" height="2" fill="#a78bfa"/>
-      <rect y="18" width="8" height="2" fill="#fb923c"/><rect y="21" width="8" height="2" fill="#9ca3af"/>
+      <rect y="3"  width="8" height="2" fill="#818cf8"/><rect y="6"  width="8" height="2" fill="#60a5fa"/>
+      <rect y="9"  width="8" height="2" fill="#4ade80"/><rect y="12" width="8" height="2" fill="#fbbf24"/>
+      <rect y="15" width="8" height="2" fill="#fb923c"/><rect y="18" width="8" height="2" fill="#9ca3af"/>
     </g>
     <text x="885" y="432" font-size="11.5" fill="#94a3b8" text-anchor="middle">递归终点：不再向下要接口</text>
   </g>
@@ -208,17 +204,17 @@
   <!-- bottom notes -->
   <line x1="32" y1="470" x2="968" y2="470" stroke="#e5e7eb" stroke-width="1" opacity="0"/>
   <g font-size="13" fill="#374151">
-    <circle cx="40" cy="556" r="9" fill="#eef2ff" stroke="#818cf8"/>
-    <text x="40" y="560" font-size="11" font-weight="700" fill="#4338ca" text-anchor="middle">1</text>
-    <text x="58" y="560">介质层是递归终点：它的网络层为空、没有承载调用 —— 因为下面再没有协议可以“求”。</text>
+    <circle cx="40" cy="574" r="9" fill="#eef2ff" stroke="#818cf8"/>
+    <text x="40" y="578" font-size="11" font-weight="700" fill="#4338ca" text-anchor="middle">1</text>
+    <text x="58" y="578">介质层是递归终点：它的网络层为空、没有承载调用 —— 因为下面再没有协议可以“求”。</text>
 
-    <circle cx="40" cy="584" r="9" fill="#eef2ff" stroke="#818cf8"/>
-    <text x="40" y="588" font-size="11" font-weight="700" fill="#4338ca" text-anchor="middle">2</text>
-    <text x="58" y="588">同一个收口，三种叫法：以太网 FCS ／ 光波 EDFA+色散补偿 ／ WLAN A-MSDU、A-MPDU 聚合。</text>
+    <circle cx="40" cy="602" r="9" fill="#eef2ff" stroke="#818cf8"/>
+    <text x="40" y="606" font-size="11" font-weight="700" fill="#4338ca" text-anchor="middle">2</text>
+    <text x="58" y="606">同一个收口，三种叫法：以太网 FCS ／ 光波 EDFA+色散补偿 ／ WLAN A-MSDU、A-MPDU 聚合。</text>
 
-    <circle cx="40" cy="612" r="9" fill="#eef2ff" stroke="#818cf8"/>
-    <text x="40" y="616" font-size="11" font-weight="700" fill="#4338ca" text-anchor="middle">3</text>
-    <text x="58" y="616">换皮囊不换骨架：链多一段、少一段，八格一格不少 —— 包括本应“空着”的那几格。</text>
+    <circle cx="40" cy="630" r="9" fill="#eef2ff" stroke="#818cf8"/>
+    <text x="40" y="634" font-size="11" font-weight="700" fill="#4338ca" text-anchor="middle">3</text>
+    <text x="58" y="634">换皮囊不换骨架：链多一段、少一段，骨架不变 —— 认领复用的八槽位，不认领复用的六槽位（链路族只有一格「链路层」）。</text>
   </g>
 </svg>
 </body>
