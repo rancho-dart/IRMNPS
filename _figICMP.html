@@ -10,7 +10,7 @@
   <rect width="1000" height="430" fill="#fff"/>
 
   <text x="48" y="58" font-size="23" font-weight="700" fill="#0f172a">ICMP：IP 这台机器上的三根线</text>
-  <text x="48" y="84" font-size="13.5" fill="#64748b">它不是一层——是 IP 的转发面（差错回送）、控制面（回显 / 重定向），还有一个复用键（协议号 1）</text>
+  <text x="48" y="84" font-size="13.5" fill="#64748b">它不是一层——是 IP 的转发面（差错回送）、控制面（回显 / 重定向），还有一个向上分发的指针（协议号 1）</text>
   <line x1="48" y1="102" x2="952" y2="102" stroke="#e2e8f0"/>
 
   <!-- card 1 -->
@@ -50,7 +50,7 @@
 
   <!-- card 3 -->
   <rect x="672" y="124" width="280" height="210" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
-  <text x="690" y="154" font-size="13.5" font-weight="700" fill="#0f172a">③ 复用键｜协议号 1</text>
+  <text x="690" y="154" font-size="13.5" font-weight="700" fill="#0f172a">③ 向上分发｜协议号 1</text>
   <rect x="690" y="176" width="52" height="30" fill="#fff" stroke="#cbd5e1"/>
   <text x="716" y="195" font-size="10.5" text-anchor="middle" fill="#475569">版本 4</text>
   <rect x="742" y="176" width="52" height="30" fill="#fff" stroke="#cbd5e1"/>
@@ -64,9 +64,9 @@
   <polygon points="872,224 876,232 880,224" fill="#7c3aed"/>
   <text x="690" y="252" font-size="10.5" fill="#7c3aed">→ 交给 ICMP 处理</text>
   <text x="690" y="286" font-size="12.5" fill="#475569">1 = ICMP，6 = TCP，17 = UDP：</text>
-  <text x="690" y="306" font-size="12.5" fill="#475569">同一个「协议」字段，正是复用键。</text>
+  <text x="690" y="306" font-size="12.5" fill="#475569">同一个「协议」字段，只是向上分发的指针。</text>
 
-  <text x="48" y="372" font-size="12.5" fill="#475569">落位（§7 速查表第 4 行）：ICMP = IP 的转发面 + 控制面 + 复用键。它与 ARP 一样——</text>
+  <text x="48" y="372" font-size="12.5" fill="#475569">落位（§7 速查表第 4 行）：ICMP = IP 的转发面 + 控制面 + 服务接口层的向上分发。它与 ARP 一样——</text>
   <text x="48" y="396" font-size="12.5" fill="#475569">「不是层」与「八格俱全」可以同时为真：八格里干活的那几格，是它自己的。</text>
 </svg>
 </body>
