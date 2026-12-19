@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>以 IPv4 为例：协议栈的真实拓扑</title>
+<style>
+html,body{margin:0;padding:0;background:#fff}
+</style>
+</head>
+<body>
+<svg id="svg" width="1000" height="832" viewBox="0 0 1000 832" xmlns="http://www.w3.org/2000/svg" font-family="'Microsoft YaHei','Noto Sans SC','Segoe UI',Arial,sans-serif">
+<defs>
+  <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker>
+  <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+  <marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#059669"/></marker>
+</defs>
+<rect width="1000" height="832" fill="#fff"/>
+<g id="root"></g>
+</svg>
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg';
+const root=document.getElementById('root');
+function E(tag,attrs,text){
+  const n=document.createElementNS(NS,tag);
+  for(const k in attrs) n.setAttribute(k, attrs[k]);
+  if(text!==undefined) n.textContent=text;
+  return n;
+}
+function box(x,y,w,h,lines,o){
+  o=o||{};
+  const g=E('g',{});
+  const r={x:x,y:y,width:w,height:h,rx:o.rx===undefined?10:o.rx,fill:o.fill||'#f8fafc',stroke:o.stroke||'#cbd5e1','stroke-width':o.sw||1.1};
+  if(o.dash) r['stroke-dasharray']=o.dash;
+  g.appendChild(E('rect',r));
+  lines.forEach(l=>{
+    g.appendChild(E('text',{x:x+(l.x!==undefined?l.x:w/2),y:y+l.y,'font-size':l.s||13,fill:l.c||'#0f172a','font-weight':l.w||600,'text-anchor':l.a||'middle'}, l.t));
+  });
+  root.appendChild(g);
+}
+function line(x1,y1,x2,y2,o){
+  o=o||{};
+  const MC={m1:'#94a3b8',mb:'#2563eb',mv:'#7c3aed',mg:'#059669'};
+  const a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:o.c||MC[o.m||'m1']||'#94a3b8','stroke-width':o.sw||1.2,'marker-end':'url(#'+(o.m||'m1')+')','marker-start':'url(#'+(o.m||'m1')+')'};
+  if(o.dash) a['stroke-dasharray']=o.dash;
+  root.appendChild(E('line',a));
+}
+function text(x,y,s,o){
+  o=o||{};
+  root.appendChild(E('text',{x:x,y:y,'font-size':o.s||11,fill:o.c||'#64748b','font-weight':o.w||400,'text-anchor':o.a||'start'}, s));
+}
+
+/* ---- 标题 ---- */
+text(30,46,'以 IPv4 为例：一副骨架，向上分发给上层协议，向下调用多个逻辑接口的以太网',{s:24,c:'#0f172a',w:700});
+text(30,72,'IPv4 不认领复用，链路族不裂变——内部四格：服务接口层 / 网络层 / 链路层 / 承载调用层；加上下两个角色格（载荷层 / 承载层）共六格。',{s:12.5,c:'#475569'});
+root.appendChild(E('rect',{x:30,y:88,width:940,height:1,fill:'#e2e8f0'}));
+
+/* ---- 载荷层（外部）：三个独立的上层协议栈，各自连同自己的承载调用层 ---- */
+text(50,104,'载荷层（外部）——上面那一族协议栈（IPv4 只当黑盒；按协议号选一条交付）',{s:10.5,c:'#334155',w:700});
+
+const GX=[50,355,660], W=290, CS=[195,500,805];
+const UP=[['TCP','协议号 6'],['UDP','协议号 17'],['ICMP','协议号 1']];
+GX.forEach(function(gx,i){
+  box(gx,112,W,100,[],{fill:'#fbfcfe',stroke:'#cbd5e1',dash:'5 4'});
+  text(gx+16,134,UP[i][0]+' 协议',{s:14,c:'#0f172a',w:700});
+  text(gx+W-16,134,UP[i][1],{s:9.5,c:'#64748b',w:400,a:'end'});
+  box(gx+15,150,260,48,[{t:'承载调用层',y:20,s:12,w:700},{t:'调用 IPv4 的服务接口层',y:37,s:8.8,c:'#64748b',w:400}]);
+});
+
+/* ---- IPv4：一个虚框把四个层次框住 ---- */
+box(50,248,900,310,[],{fill:'#fbfcfe',stroke:'#cbd5e1',dash:'5 4'});
+text(66,266,'IPv4 协议（骨架）',{s:11.5,c:'#334155',w:700});
+
+box(60,280,880,54,[{t:'服务接口层',y:22,s:15,w:700},{t:'向上交付：数据报 + 目标 IP + 协议号（协议号 = 向上分发的交付键）',y:41,s:10.2,c:'#475569',w:400}]);
+box(60,346,880,54,[{t:'网络层',y:22,s:15,w:700},{t:'寻址 + 转发：按目标 IP 查路由表 → 下一跳 / 本机交付',y:41,s:10.2,c:'#475569',w:400}]);
+box(60,412,880,54,[{t:'链路层',y:22,s:15,w:700},{t:'不认领复用：链路族不裂变，只有这一格；IPv4 不逐连接记账',y:41,s:10.2,c:'#475569',w:400}]);
+box(60,478,880,62,[{t:'承载调用层',y:22,s:15,w:700},{t:'按路由 / 下一跳选接口 → 调用该接口以太网协议的服务接口层',y:40,s:10.2,c:'#475569',w:400},{t:'（参数：目标 MAC、MTU、Type = 0x0800）',y:55,s:9.2,c:'#64748b',w:400}]);
+
+/* 栈内向下小箭头 */
+line(500,334,500,346,{m:'m1'});
+line(500,400,500,412,{m:'m1'});
+line(500,466,500,478,{m:'m1'});
+
+/* 向上：垂直箭头，从服务接口层顶边直上各上层协议栈的承载调用层 */
+line(195,280,195,212,{m:'mb'});
+line(500,280,500,212,{m:'mb'});
+line(805,280,805,212,{m:'mb'});
+text(512,244,'交付键：协议号',{s:10.5,c:'#2563eb',w:600,a:'start'});
+
+/* ---- 承载层（外部）：每个逻辑接口的以太网协议栈，各自一个虚框；承载（编码调制/物理接口/介质）在框下方 ---- */
+GX.forEach(function(gx,i){
+  box(gx,578,W,136,[],{fill:'#fbfcfe',stroke:'#cbd5e1',dash:'5 4'});
+  text(gx+16,596,'以太网协议（实例 '+i+'）',{s:11.8,c:'#0f172a',w:700});
+  box(gx+15,604,260,42,[
+    {t:'服务接口层',y:18,s:11.5,w:700},
+    {t:'向上交付：Type 0x0800 → IPv4',y:33,s:8.8,c:'#64748b',w:400}
+  ]);
+  line(CS[i],646,CS[i],656,{m:'m1'});
+  box(gx+15,658,260,44,[
+    {t:'其余层次（从略）',y:26,s:10,c:'#64748b',w:600}
+  ],{dash:'4 4'});
+});
+
+/* 向下：垂直箭头，从承载调用层底边直下各以太网协议的服务接口层（逻辑接口，主机内部） */
+line(195,540,195,604,{m:'mg'});
+line(500,540,500,604,{m:'mg'});
+line(805,540,805,604,{m:'mg'});
+text(514,570,'逻辑接口（服务接口调用）',{s:9.8,c:'#059669',w:600});
+
+text(50,744,'承载层（外部）——每个逻辑接口各挂一条以太网协议栈（同一副骨架的实例，各记各的账）',{s:10.5,c:'#334155',w:700});
+
+/* ---- 底部说明 ---- */
+text(30,772,'向上：服务接口层按协议号（交付键）把数据块交给 TCP / UDP / ICMP——它们各自是一整条同构栈（载荷层是「一族」，按交付键取其一）。',{s:10.2,c:'#64748b'});
+text(30,790,'向下：一个 IPv4 可以有多个逻辑接口（如 eth0 / eth1），每个逻辑接口在主机内部绑定一条以太网协议栈；多个链路层是多个实例，不是 IPv4 内部的槽位。',{s:10.2,c:'#64748b'});
+text(30,808,'IPv4 不认领复用：它自己的链路族只有一格「链路层」；各接口的以太网怎么分复用，IPv4 不关心——都当承载层的黑盒。',{s:10.2,c:'#64748b'});
+})();
+</script>
+</body>
+</html>
