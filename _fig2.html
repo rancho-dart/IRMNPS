@@ -19,7 +19,7 @@ const slots = [
   { key:'svc',     name:'服务接口层',     desc:'向上承诺：怎么调我、带什么参数、承诺什么、上限多少',     role:false, color:'#f6b0c0' },
   { key:'net',     name:'网络层',         desc:'在间接相邻的节点之间转发与寻址',                     role:false, color:'#2563eb' },
   { key:'single',  name:'单链路层',       desc:'解复用后「这一条」自己的账：序号、密钥、窗口、重传',   role:false, color:'#d97706' },
-  { key:'mux',     name:'链路复用层',     desc:'按标签键，把一条承载分出多条本层通道',                       role:false, color:'#7c3aed' },
+  { key:'mux',     name:'链路复用层',     desc:'按复用键，把一条承载分出多条本层通道',                       role:false, color:'#7c3aed' },
   { key:'agg',     name:'聚合链路层',     desc:'多条收口成一条交给承载：封装、校验、聚合增强',         role:false, color:'#0ea5a4' },
   { key:'call',    name:'承载调用层',     desc:'向下调用承载：按它声明的参数去调，不打听它怎么载',     role:false, color:'#34bdf3' },
   { key:'bearer',  name:'承载层（外部）', desc:'下面那条栈整体——知道它能载，不知道它怎么载',         role:true,  color:'#94a3b8' },
@@ -69,7 +69,7 @@ const captionSvg = `
     站在谁的立场，就把谁放在<tspan font-weight="700">中间</tspan>；它看到的不是协议名，而是<tspan font-weight="700">一个服务、一条链路、一堆参数</tspan>。
   </text>
   <text x="${x0}" y="${rowsTop + 8 * (rowH + gap) + 88}" font-family="${SANS}" font-size="13" fill="#475569">
-    不认领复用的协议（如 IP、TLS）：链路族不裂变，只有一格「<tspan font-weight="700">链路层</tspan>」——中间只剩四格。
+    不认领复用的协议（如 TLS、编码调制）：链路族不裂变，只有一格「<tspan font-weight="700">链路层</tspan>」——中间只剩四格。
   </text>
 `;
 
