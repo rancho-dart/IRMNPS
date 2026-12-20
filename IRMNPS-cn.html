@@ -444,37 +444,47 @@
             min-height: 32px;
             padding: 4px 12px;
         }
-        /* 链路层父行（顶层槽位）：认领复用的协议在三个子层上方显示 */
+        /* 链路层父框（顶层槽位）：认领复用的协议，三个子层画在这个框内部 */
         .layer-tall .inner-row.link-head-layer {
             height: auto;
             min-height: 24px;
-            padding: 2px 12px;
+            padding: 4px 8px;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 4px;
             background: #eef7f0;
-            border-left-color: #1a7f37;
+            border: 1px solid #bfe0c9;
+            border-left: 3px solid #1a7f37;
+        }
+        .link-head-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
         .layer-body .inner-row.link-head-layer .tag {
             color: #1a7f37;
             font-weight: 600;
         }
         .layer-tall .inner-row.link-head-layer .desc { font-size: 11px; }
-        /* 链路层的三个子层（认领复用）：挂在「链路层」父行之下，树形缩进，不再是平铺兄弟行 */
+        /* 链路层的三个子层（认领复用）：画在「链路层」框内部，缩进挂在框内竖线上 */
         .link-children {
             display: none;
             flex-direction: column;
             gap: 4px;
-            margin-left: 14px;
-            padding-left: 16px;
-            border-left: 2px solid #cfe8d5;
+            margin-left: 6px;
+            padding-left: 12px;
+            border-left: 2px solid #bfe0c9;
         }
         .layer.active .layer-body .link-children { display: flex; }
         .link-children .inner-row::before {
             content: '';
             position: absolute;
-            left: -19px;
+            left: -15px;
             top: 50%;
-            width: 16px;
-            border-top: 2px solid #cfe8d5;
+            width: 12px;
+            border-top: 2px solid #bfe0c9;
         }
+        .link-children .inner-row { background: #ffffff; }
         /* 链路复用层：琥珀色（区别于网络层蓝、链路层绿、控制面紫）
            注：选择器需带 .layer-body 前缀——基础行规则 ".layer-body .inner-row" 与本规则同特异度
            且写在后面，不加前缀会被它覆盖（原先靠行内 style 才生效，方案 C 改为纯 CSS）。 */
@@ -2481,7 +2491,7 @@
                     const tagText = (isNomux && kind === 'link') ? '📦 链路层' : LAYER_TAGS[kind];
                     let out = '';
                     if (!isNomux && kind === 'link') {
-                        out += '<div class="inner-row link-head-layer"><span class="tag">📦 链路层</span><span class="desc"><span class="dim">顶层槽位——认领复用 → 裂成三个子层</span></span></div>' + '\n' + ' '.repeat(24);
+                        out += '<div class="inner-row link-head-layer"><div class="link-head-title"><span class="tag">📦 链路层</span><span class="desc"><span class="dim">顶层槽位——认领复用 → 裂成三个子层</span></span></div>' + '\n' + ' '.repeat(24);
                         out += '<div class="link-children">' + '\n' + ' '.repeat(24);
                         linkOpen = true;
                     }
@@ -2489,12 +2499,12 @@
                         + '<span class="tag">' + tagText + '</span>'
                         + '<span class="' + descCls + '">' + inner + '</span></div>';
                     if (linkOpen && (kind === 'aggr' || (!hasAgg && kind === 'mux'))) {
-                        out += '\n' + ' '.repeat(24) + '</div>';
+                        out += '\n' + ' '.repeat(24) + '</div>' + '\n' + ' '.repeat(24) + '</div>';
                         linkOpen = false;
                     }
                     return out;
                 }).join('\n' + ' '.repeat(24));
-                if (linkOpen) body += '</div>';
+                if (linkOpen) body += '</div></div>';
                 return '<!-- ' + L.name + ' -->\n'
                     + '                <div class="' + cls.join(' ') + '" id="layer-' + L.id + '" data-protocol="' + L.id + '"'
                     + (L.bearer ? ' data-bearer="' + L.bearer + '"' : '')
