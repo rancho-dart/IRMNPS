@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>图 2：八个槽位</title>
+<title>图 1：六个槽位</title>
 <style>
   html,body{margin:0;padding:0;background:#fff;font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;}
   #fig{display:block;width:1000px;height:604px;background:#fff;}
@@ -12,45 +12,55 @@
 <div id="fig"></div>
 <script>
 const SANS = '"Noto Sans SC","Microsoft YaHei",sans-serif';
-const MONO = '"JetBrains Mono",Consolas,monospace';
 
 const slots = [
-  { key:'payload', name:'载荷层（外部）', desc:'上面那条栈整体——不解析、不操纵（我是被运的货）', role:true,  color:'#94a3b8' },
-  { key:'svc',     name:'服务接口层',     desc:'向上承诺：怎么调我、带什么参数、承诺什么、上限多少',     role:false, color:'#f6b0c0' },
+  { key:'payload', name:'载荷层（外部）', desc:'上面那一族协议栈——不解析、不操纵（我是被运的货）', role:true,  color:'#94a3b8' },
+  { key:'svc',     name:'服务接口层',     desc:'向上承诺：怎么调我、带什么参数、承诺什么、上限多少', role:false, color:'#f6b0c0' },
   { key:'net',     name:'网络层',         desc:'在间接相邻的节点之间转发与寻址',                     role:false, color:'#2563eb' },
-  { key:'single',  name:'单链路层',       desc:'解复用后「这一条」自己的账：序号、密钥、窗口、重传',   role:false, color:'#d97706' },
-  { key:'mux',     name:'链路复用层',     desc:'按复用键，把一条承载分出多条本层通道',                       role:false, color:'#7c3aed' },
-  { key:'agg',     name:'聚合链路层',     desc:'多条收口成一条交给承载：封装、校验、聚合增强',         role:false, color:'#0ea5a4' },
+  { key:'link',    name:'链路层',         desc:'不认领复用只有这一格；认领复用 → 裂成三个子层', role:false, color:'#0ea5a4', head:true },
+  { key:'single',  name:'单链路层',       desc:'解复用后「这一条」自己的账：序号、密钥、窗口、重传',   role:false, color:'#d97706', sub:true },
+  { key:'mux',     name:'链路复用层',     desc:'按复用键，把一条承载分出多条本层通道',                 role:false, color:'#7c3aed', sub:true },
+  { key:'agg',     name:'聚合链路层',     desc:'多条收口成一条交给承载：封装、校验、聚合增强',         role:false, color:'#0ea5a4', sub:true },
   { key:'call',    name:'承载调用层',     desc:'向下调用承载：按它声明的参数去调，不打听它怎么载',     role:false, color:'#34bdf3' },
-  { key:'bearer',  name:'承载层（外部）', desc:'下面那条栈整体——知道它能载，不知道它怎么载',         role:true,  color:'#94a3b8' },
+  { key:'bearer',  name:'承载层（外部）', desc:'下面那一族协议栈——知道它能载，不知道它怎么载',       role:true,  color:'#94a3b8' },
 ];
 
-const W = 1000, rowH = 46, gap = 4, x0 = 120, x1 = 640;
-const rowsTop = 96;
-const inner = slots.slice(1, 7);
-
-let rowsSvg = '';
-slots.forEach((s, i) => {
-  const y = rowsTop + i * (rowH + gap);
+const W = 1000, gap = 4, x0 = 120, x1 = 660;
+let y = 96;
+const bars = [];
+slots.forEach(s => {
+  const h = s.sub ? 34 : (s.head ? 38 : 46);
+  const x = s.sub ? x0 + 22 : x0;
+  const right = s.sub ? x1 - 16 : x1;
+  const w = right - x;
   const dashed = s.role;
-  const band = s.role
-    ? `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="${rowH}" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5 4"/>`
-    : `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="${rowH}" rx="6" fill="#fff" stroke="#cbd5e1"/>`;
-  const bar = `<rect x="${x0}" y="${y + 4}" width="3" height="${rowH - 8}" fill="${s.color}" opacity="0.9"/>`;
+  const fill = s.role ? '#f8fafc' : (s.sub ? '#ffffff' : '#ffffff');
+  const stroke = s.sub ? '#e2e8f0' : '#cbd5e1';
+  let svg = s.role
+    ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" stroke="#cbd5e1" stroke-dasharray="5 4"/>`
+    : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" stroke="${stroke}"/>`;
+  svg += `<rect x="${x}" y="${y + 4}" width="3" height="${h - 8}" fill="${s.color}" opacity="0.9"/>`;
   const nameColor = s.role ? '#64748b' : '#0f172a';
-  rowsSvg += band + bar
-    + `<text x="${x0 + 16}" y="${y + rowH / 2 + 5}" font-family="${SANS}" font-size="14" font-weight="700" fill="${nameColor}">${s.name}</text>`
-    + `<text x="${x0 + 182}" y="${y + rowH / 2 + 5}" font-family="${SANS}" font-size="13" fill="#334155">${s.desc}</text>`;
+  const fs = s.sub ? 12.5 : (s.head ? 13.5 : 14);
+  svg += `<text x="${x + 16}" y="${y + h / 2 + 5}" font-family="${SANS}" font-size="${fs}" font-weight="700" fill="${nameColor}">${s.name}</text>`;
+  svg += `<text x="${x + (s.sub ? 118 : 182)}" y="${y + h / 2 + 5}" font-family="${SANS}" font-size="${s.sub ? 12 : 13}" fill="#334155">${s.desc}</text>`;
+  bars.push(svg);
+  y += h + gap;
 });
 
-// 内部六格的括号与标注
-const innerTop = rowsTop + (rowH + gap);
-const innerBottom = rowsTop + 6 * (rowH + gap) + rowH;
-const bracketX = x1 + 18;
+const bottomY = y;
 
-// 上下箭头
-const topRowY = rowsTop + rowH / 2;
-const botRowY = rowsTop + 7 * (rowH + gap) + rowH / 2;
+// 上下箭头（位置按首末行中心）
+const first = { top: 96, h: 46 };
+const lastH = 46;
+const lastTop = bottomY - lastH - gap;
+
+// 计算首末行位置（从布局回推）
+let fy = 96;
+const topRowY = fy + 46 / 2;
+let by = bottomY - gap - 46;
+const botRowY = by + 46 / 2;
+
 const arrowSvg = `
   <line x1="${x0 - 24}" y1="${topRowY + 16}" x2="${x0 - 24}" y2="${topRowY - 14}" stroke="#94a3b8" stroke-width="1.6"/>
   <path d="M ${x0 - 30} ${topRowY - 10} L ${x0 - 24} ${topRowY - 18} L ${x0 - 18} ${topRowY - 10}" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
@@ -62,24 +72,24 @@ const arrowSvg = `
 `;
 
 const captionSvg = `
-  <text x="${x0}" y="${rowsTop + 8 * (rowH + gap) + 40}" font-family="${SANS}" font-size="13" fill="#475569">
-    <tspan font-weight="700">中间各格</tspan>是本协议自己的活；<tspan font-weight="700">上下两格</tspan>是看出去的另一条栈——同一副骨架递归下去。
+  <text x="${x0}" y="${bottomY + 28}" font-family="${SANS}" font-size="13" fill="#475569">
+    <tspan font-weight="700">顶层六格</tspan>：中间四格是本协议自己的活；上下两格是看出去的另一族栈——同一副骨架递归下去。
   </text>
-  <text x="${x0}" y="${rowsTop + 8 * (rowH + gap) + 64}" font-family="${SANS}" font-size="13" fill="#475569">
+  <text x="${x0}" y="${bottomY + 52}" font-family="${SANS}" font-size="13" fill="#475569">
     站在谁的立场，就把谁放在<tspan font-weight="700">中间</tspan>；它看到的不是协议名，而是<tspan font-weight="700">一个服务、一条链路、一堆参数</tspan>。
   </text>
-  <text x="${x0}" y="${rowsTop + 8 * (rowH + gap) + 88}" font-family="${SANS}" font-size="13" fill="#475569">
-    不认领复用的协议（如 TLS、编码调制）：链路族不裂变，只有一格「<tspan font-weight="700">链路层</tspan>」——中间只剩四格。
+  <text x="${x0}" y="${bottomY + 76}" font-family="${SANS}" font-size="13" fill="#475569">
+    链路层认领复用 → 裂成三个子层（展开八格）；不认领复用（如 TLS、编码调制）→ 只有一格「<tspan font-weight="700">链路层</tspan>」（共六格）。
   </text>
 `;
 
 const svg = `
 <svg id="fig-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 604" width="${W}" height="604">
   <rect x="0" y="0" width="${W}" height="604" fill="#ffffff"/>
-  <text x="${x0}" y="40" font-family="${SANS}" font-size="20" font-weight="700" fill="#0f172a">协议的通用层次：八个槽位</text>
-  <text x="${x0}" y="66" font-family="${SANS}" font-size="13" fill="#475569">同一副骨架，递归三圈；认领复用的中间六格，不认领复用的中间四格（链路族只剩一格「链路层」）。</text>
+  <text x="${x0}" y="40" font-family="${SANS}" font-size="20" font-weight="700" fill="#0f172a">协议的通用层次：六个槽位</text>
+  <text x="${x0}" y="66" font-family="${SANS}" font-size="13" fill="#475569">同一副骨架，递归三圈；顶层六格——认领复用时链路层裂成三个子层（展开八格）。</text>
   ${arrowSvg}
-  ${rowsSvg}
+  ${bars.join('\n  ')}
   ${captionSvg}
 </svg>`;
 
