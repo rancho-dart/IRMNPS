@@ -457,6 +457,24 @@
             font-weight: 600;
         }
         .layer-tall .inner-row.link-head-layer .desc { font-size: 11px; }
+        /* 链路层的三个子层（认领复用）：挂在「链路层」父行之下，树形缩进，不再是平铺兄弟行 */
+        .link-children {
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            margin-left: 14px;
+            padding-left: 16px;
+            border-left: 2px solid #cfe8d5;
+        }
+        .layer.active .layer-body .link-children { display: flex; }
+        .link-children .inner-row::before {
+            content: '';
+            position: absolute;
+            left: -19px;
+            top: 50%;
+            width: 16px;
+            border-top: 2px solid #cfe8d5;
+        }
         /* 链路复用层：琥珀色（区别于网络层蓝、链路层绿、控制面紫）
            注：选择器需带 .layer-body 前缀——基础行规则 ".layer-body .inner-row" 与本规则同特异度
            且写在后面，不加前缀会被它覆盖（原先靠行内 style 才生效，方案 C 改为纯 CSS）。 */
@@ -2449,22 +2467,34 @@
                     ? (LAYER_DATA.find(x => x.id === L.cloneRowsOf) || {})
                     : L;
                 const isNomux = !!rowSrc.nomux;
-                body += (rowSrc.rows || []).filter(function (r) {
+                const shownRows = (rowSrc.rows || []).filter(function (r) {
                     return !(isNomux && (r[0] === 'mux' || r[0] === 'aggr'));
-                }).map(function (r) {
+                });
+                const hasAgg = shownRows.some(function (r) { return r[0] === 'aggr'; });
+                let linkOpen = false;
+                body += shownRows.map(function (r) {
                     const kind = r[0];
                     const opt = r.length > 2 ? r[1] : '';
                     const inner = r.length > 2 ? r[2] : r[1];
                     const rowStyle = opt.indexOf('min32') >= 0 ? ' style="min-height:32px;"' : '';
                     const descCls = 'desc' + (opt.indexOf('cp') >= 0 ? ' cp-table' : '');
                     const tagText = (isNomux && kind === 'link') ? '📦 链路层' : LAYER_TAGS[kind];
-                    const headRow = (!isNomux && kind === 'link')
-                        ? '<div class="inner-row link-head-layer"><span class="tag">📦 链路层</span><span class="desc"><span class="dim">顶层槽位——认领复用 → 裂成三个子层（单链路层 / 链路复用层 / 聚合链路层）</span></span></div>' + '\n' + ' '.repeat(24)
-                        : '';
-                    return headRow + '<div class="' + LAYER_ROWCLS[kind] + '"' + rowStyle + '>'
+                    let out = '';
+                    if (!isNomux && kind === 'link') {
+                        out += '<div class="inner-row link-head-layer"><span class="tag">📦 链路层</span><span class="desc"><span class="dim">顶层槽位——认领复用 → 裂成三个子层</span></span></div>' + '\n' + ' '.repeat(24);
+                        out += '<div class="link-children">' + '\n' + ' '.repeat(24);
+                        linkOpen = true;
+                    }
+                    out += '<div class="' + LAYER_ROWCLS[kind] + '"' + rowStyle + '>'
                         + '<span class="tag">' + tagText + '</span>'
                         + '<span class="' + descCls + '">' + inner + '</span></div>';
+                    if (linkOpen && (kind === 'aggr' || (!hasAgg && kind === 'mux'))) {
+                        out += '\n' + ' '.repeat(24) + '</div>';
+                        linkOpen = false;
+                    }
+                    return out;
                 }).join('\n' + ' '.repeat(24));
+                if (linkOpen) body += '</div>';
                 return '<!-- ' + L.name + ' -->\n'
                     + '                <div class="' + cls.join(' ') + '" id="layer-' + L.id + '" data-protocol="' + L.id + '"'
                     + (L.bearer ? ' data-bearer="' + L.bearer + '"' : '')
