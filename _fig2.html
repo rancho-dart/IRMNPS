@@ -19,7 +19,7 @@ const slots = [
   { key:'net',     name:'网络层',         desc:'在间接相邻的节点之间转发与寻址',                     role:false, color:'#2563eb' },
   { key:'link',    name:'链路层',         desc:'不认领复用只有这一格；认领复用 → 裂成三个子层', role:false, color:'#0ea5a4', head:true },
   { key:'single',  name:'单链路层',       desc:'解复用后「这一条」自己的账：序号、密钥、窗口、重传',   role:false, color:'#d97706', sub:true },
-  { key:'mux',     name:'链路复用层',     desc:'按复用键，把一条承载分出多条本层通道',                 role:false, color:'#7c3aed', sub:true },
+  { key:'mux',     name:'复用层',     desc:'按复用键，把一条承载分出多条本层通道',                 role:false, color:'#7c3aed', sub:true },
   { key:'agg',     name:'聚合链路层',     desc:'多条收口成一条交给承载：封装、校验、聚合增强',         role:false, color:'#0ea5a4', sub:true },
   { key:'call',    name:'承载调用层',     desc:'向下调用承载：按它声明的参数去调，不打听它怎么载',     role:false, color:'#34bdf3' },
   { key:'bearer',  name:'承载层（外部）', desc:'下面那一族协议栈——知道它能载，不知道它怎么载',       role:true,  color:'#94a3b8' },
