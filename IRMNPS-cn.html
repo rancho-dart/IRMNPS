@@ -476,18 +476,8 @@
             min-width: 0;
             flex-direction: column;
             gap: 4px;
-            padding-left: 12px;
-            border-left: 2px solid #bfe0c9;
         }
         .layer.active .layer-body .link-children { display: flex; }
-        .link-children .inner-row::before {
-            content: '';
-            position: absolute;
-            left: -14px;
-            top: 50%;
-            width: 12px;
-            border-top: 2px solid #bfe0c9;
-        }
         .link-children .inner-row { background: #ffffff; }
         /* 链路复用层：琥珀色（区别于网络层蓝、链路层绿、控制面紫）
            注：选择器需带 .layer-body 前缀——基础行规则 ".layer-body .inner-row" 与本规则同特异度
