@@ -1706,6 +1706,62 @@
                     </span>
                     `],
             ]},
+            { id:'nat', icon:'🔄', name:'NAT层', badge:'中间盒 · 隐藏网络层', nomux:true, rows:[
+                ['iface', `
+                    <span class="iface-item">
+                        <span class="iface-key">服务承诺</span>
+                        <span class="hl">透明映射（两端无感知）</span>
+                    </span>
+                    <span class="iface-item">
+                        <span class="iface-key">规划</span>
+                        <span class="hl">参数：公网地址池 / 端口范围</span>
+                        <span class="hl">参数：映射规则（静态表 / 动态建表）</span>
+                    </span>
+                    <span class="iface-item">
+                        <span class="iface-key">建链</span>
+                        <span class="hl">首包建表</span>
+                        <span class="dim">（出向按源 IP:端口分配公网端口；入向按目标 IP:端口查表）</span>
+                    </span>
+                    <span class="iface-item">
+                        <span class="iface-key">通信</span>
+                        <span class="hl">交付：改写地址后的报文</span>
+                    </span>
+                    <span class="iface-item">
+                        <span class="iface-key">拆链</span>
+                        <span class="hl">表项老化 / 回收</span>
+                        <span class="dim">（超时或 FIN/RST 后释放端口）</span>
+                    </span>
+                    `],
+                ['net', `
+                    <span class="hl">按 (IP, 端口) 查 NAT 表：命中 → 改写地址后转发；本机公网地址 → 交本机上层</span>
+                    <span class="dim">（端口在这里是主机选择器——地址的一部分，不是复用键）</span>
+                    `],
+                ['link', `
+                    <span class="hl">NAT 表项（每条流的映射状态：内网 IP:端口 ↔ 公网 IP:端口）</span>
+                    <span class="dim">（无标签键，链路层不裂变）</span>
+                    `],
+                ['send', `
+                    <span class="iface-item">
+                        <span class="iface-key">规划</span>
+                        <span class="hl">参数：MTU（自下层读取）</span>
+                    </span>
+                    <span class="iface-item">
+                        <span class="iface-key">建链</span>
+                        <span class="hl">无连接</span>
+                    </span>
+                    <span class="iface-item">
+                        <span class="iface-key">通信</span>
+                        <span class="hl">交付：IP 数据报</span>
+                        <span class="hl">参数：目标 IP（改写后；下层按它转发）</span>
+                        <span class="hl">参数：源 IP / 端口（按表改写）</span>
+                        <span class="hl">参数：协议号（透传）</span>
+                    </span>
+                    <span class="iface-item">
+                        <span class="iface-key">拆链</span>
+                        <span class="hl">无需调用（IP 无连接）</span>
+                    </span>
+                    `],
+            ]},
             { id:'ip', icon:'🌍', name:'IP层', badge:'互联网协议', rows:[
                 ['iface', `
                     <span class="iface-item">
@@ -2583,6 +2639,15 @@
             },
             'tcp': {
                 transport_mux: { boundary: 'top', state: null },
+                iface_network: { boundary: 'dividerIface', state: 'glow' },
+                mux_network: { boundary: 'dividerNet', state: 'glow' },
+                link_network: { boundary: 'dividerMux', state: 'glow' },
+                link_select: { boundary: 'dividerSelectEnd', state: 'glow' },
+                select_end: { boundary: 'dividerDown', state: 'glow' },
+                down_iface: { boundary: 'bottom', state: 'highlight' }
+            },
+            'nat': {
+                transport_mux: { boundary: 'top', state: 'glow' },
                 iface_network: { boundary: 'dividerIface', state: 'glow' },
                 mux_network: { boundary: 'dividerNet', state: 'glow' },
                 link_network: { boundary: 'dividerMux', state: 'glow' },
