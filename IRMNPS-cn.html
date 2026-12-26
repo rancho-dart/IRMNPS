@@ -2284,7 +2284,7 @@
                     </span>
                     `],
                 ['link', `<span class="hl">加密与完整性（WPA2 / WPA3：CCMP / GCMP，AEAD 一体，逐站点密钥）</span> <span class="hl">接入认证（802.1X / PSK）</span> <span class="hl">ARQ 确认重传（单播 ACK，失败重发）</span> <span class="hl">Block ACK（逐 STA / TID 的确认窗口）</span> <span class="hl">RTS/CTS（隐藏节点预约）</span> <span class="hl">分片（抗干扰）</span> <span class="hl">省电（PSM / U-APSD）</span>`],
-                ['mux', `<span class="hl">目标 MAC（地址维）＋ 802.1Q Tag（VID，标签维）</span> <span class="dim">（BSSID 是 AP 的 MAC、由 MAC 与关联控制面消费，不是复用键；SSID 只在管理帧/控制面）</span>`],
+                ['mux', `<span class="hl">目标 MAC（地址维）＋ BSSID（标签维：一信道多 BSS）＋ 802.1Q Tag（VID）</span> <span class="dim">（BSSID 是 AP 的 MAC、由 MAC 收帧过滤与 BSS 实例分发消费；SSID 只在管理帧）</span>`],
                 ['aggr', `<span class="hl">A-MSDU / A-MPDU 帧聚合（多个数据单元合成一次传输）</span> <span class="hl">帧校验（FCS：覆盖含地址 / BSSID 的整帧）</span> <span class="dim">（整帧的传输信封；FCS 无密钥）</span>`],
                 ['send', `
                     <span class="iface-item">
