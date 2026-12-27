@@ -1745,15 +1745,16 @@
                             <span class="hl dyn">BGP</span>
                             <span class="hl dyn">IS-IS</span>
                             <span class="hl dyn">RIP</span>
-                            <span class="hl">ICMP 重定向（提示最优下一跳，修正对端出口）</span>
-                            <span class="hl">ICMP 回显（ping / traceroute，诊断探测）</span>
+                            <span class="hl">ICMP 重定向（提示最优下一跳，改主机路由缓存——控制面里直接影响转发的）</span>
+                            <span class="hl">ICMP 回显 / 时间戳（ping / traceroute，诊断探测；不改转发）</span>
                             <span class="dim">（对内信令）</span>
                         </span>
                         <span class="cp-cell cp-forward">
                             <span class="hl">路由查表选目标地址（出口 / 下一跳）</span>
                             <span class="hl">搬包</span>
                             <span class="hl">TTL处理（每跳减1，超时丢弃）</span>
-                            <span class="hl">ICMP 差错回送（TTL 超时 / 目的不可达）</span>
+                            <span class="hl">ICMP 差错回送（IP 自己的：网络 / 主机不可达、分片需要 DF 置位、TTL 超时——转发失败的通知，不改转发表）</span>
+                            <span class="dim">（协议不可达 / 端口不可达报的是目的端上层分发 / 端口解复用的失败，由 ICMP 代报）</span>
                             <span class="dim">（对外服务）</span>
                         </span>
                     </span>
