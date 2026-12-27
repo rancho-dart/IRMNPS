@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>IRMNPS · 八个槽位是怎样长出来的（动画源）</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #ffffff; overflow: hidden; }
+  canvas { display: block; width: 1920px; height: 1080px; }
+</style>
+</head>
+<body>
+<canvas id="cv" width="1920" height="1080"></canvas>
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const W = 1920, H = 1080, DURATION = 84;
+const FONT = '"Microsoft YaHei","PingFang SC","Noto Sans SC","Segoe UI",sans-serif';
+
+const C = {
+  ink: '#0f172a', sub: '#475569', faint: '#94a3b8', soft: '#cbd5e1',
+  payload: '#94a3b8', service: '#ec4899', network: '#3b82f6', link: '#0d9488',
+  single: '#d97706', mux: '#7c3aed', agg: '#0ea5a4', bcall: '#0284c7', ok: '#16a34a'
+};
+
+/* ---------- easing / helpers ---------- */
+function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+function prog(t, a, b) { return clamp01((t - a) / (b - a)); }
+function smooth(x) { x = clamp01(x); return x * x * (3 - 2 * x); }
+function env(t, a, b, c, d) { return smooth(prog(t, a, b)) * (1 - smooth(prog(t, c, d))); }
+
+function txt(s, x, y, size, color, weight, align, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+  ctx.font = (weight || 500) + ' ' + size + 'px ' + FONT;
+  ctx.fillStyle = color || C.ink;
+  ctx.textAlign = align || 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(s, x, y);
+  ctx.restore();
+}
+
+function fitSize(s, size, maxW) {
+  ctx.save();
+  ctx.font = '400 ' + size + 'px ' + FONT;
+  const w = ctx.measureText(s).width;
+  ctx.restore();
+  if (w <= maxW) return size;
+  return Math.max(12, size * maxW / w);
+}
+
+function box(x, y, w, h, fill, stroke, dash, color, alpha, r, lw) {
+  ctx.save();
+  ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r === undefined ? 16 : r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) {
+    ctx.setLineDash(dash || []);
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lw || 2;
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  if (color) {
+    ctx.beginPath();
+    ctx.roundRect(x + 8, y + 12, 6, h - 24, 3);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function arrowDown(x, y1, y2, alpha) {
+  if (alpha <= 0) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = C.faint; ctx.fillStyle = C.faint; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2 - 9); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x, y2); ctx.lineTo(x - 6, y2 - 9); ctx.lineTo(x + 6, y2 - 9); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function arrowTo(x1, y1, x2, y2, alpha, color, lw) {
+  if (alpha <= 0) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw || 2.5;
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2 - 8 * Math.cos(ang), y2 - 8 * Math.sin(ang));
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - 14 * Math.cos(ang - 0.38), y2 - 14 * Math.sin(ang - 0.38));
+  ctx.lineTo(x2 - 14 * Math.cos(ang + 0.38), y2 - 14 * Math.sin(ang + 0.38));
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+/* ---------- captions ---------- */
+const CAPS = [
+  { a: 4.5, b: 14.2, m: '从一个最简单的问题开始：把一坨数据，送到一个收件人。',
+    s: '数据的上面和下面，都是另一整条栈——这是两个外部角色：载荷层（外部）、承载层（外部）。' },
+  { a: 14.5, b: 23.2, m: '要交给相邻的人，就得有两个面。',
+    s: '上面对上层的承诺：服务接口层；下面对下层的调用：承载调用层。' },
+  { a: 23.5, b: 32.2, m: '要跨过中间节点，就得按目标地址转发。',
+    s: '网络层：寻址与转发——按目标地址查表，决定下一跳，还是交本机。' },
+  { a: 32.5, b: 46.2, m: '一条承载上要同时走多路。',
+    s: '链路复用层按复用键分出多条通道；每条通道自己的账＝单链路层；多条再收口成一条交给承载＝聚合链路层。' },
+  { a: 46.5, b: 56.2, m: '定型：顶层六槽位。',
+    s: '认领复用 → 链路层裂成三个子层，展开八格；不认领复用（TLS、编码调制）→ 链路层不裂，只有一格「链路层」，共六格。' },
+  { a: 56.5, b: 72.2, m: '每一个槽位的载荷与承载，都是另一整条同构的栈。',
+    s: '向上：服务接口层按交付键（协议号 / Type）分发给多个上层协议；向下：承载调用层按逻辑接口挂多个实例。' },
+  { a: 72.5, b: 79.6, m: '同一副骨架，递归下去；同一层里，也可以并行。',
+    s: '网络层：IP 转发与 OSPF / BGP 并行；链路层：以太网与 MACsec / VLAN / STP 并行。' }
+];
+
+function drawCaptions(t) {
+  for (const c of CAPS) {
+    const al = env(t, c.a, c.a + 0.4, c.b, c.b + 0.4);
+    if (al <= 0.001) continue;
+    const ms = fitSize(c.m, 30, 1760);
+    const ss = fitSize(c.s, 21, 1760);
+    txt(c.m, 960, 978, ms, '#1e293b', 700, 'center', al);
+    txt(c.s, 960, 1028, ss, C.sub, 400, 'center', al);
+  }
+}
+
+/* ---------- header brand ---------- */
+function drawBrand() {
+  txt('网络协议栈的同构递归模型 · IRMNPS', 56, 46, 18, '#94a3b8', 500, 'left', 0.9);
+}
+
+/* ---------- title scene ---------- */
+function drawTitle(t) {
+  const al = env(t, 0.3, 1.2, 4.0, 4.6);
+  if (al <= 0.001) return;
+  txt('网络协议栈的同构递归模型', 960, 458, 68, C.ink, 800, 'center', al);
+  txt('八个槽位是怎样长出来的 · 以及协议如何递归组成完整栈', 960, 548, 30, C.sub, 500, 'center', al);
+  txt('从一个最简单的问题开始：一坨数据，一个收件人', 960, 610, 23, C.faint, 400, 'center', al);
+}
+
+/* ---------- skeleton (the growing stack) ---------- */
+function skLayout(t) {
+  const split = smooth(prog(t, 35.6, 40.2));
+  const linkH = 88 + 150 * split;
+  const bcallY = 576 + 138 * split;
+  const bearerY = 688 + 138 * split;
+  return { split, linkH, bcallY, bearerY };
+}
+
+function drawIntro(t) {
+  const al = env(t, 4.8, 5.6, 6.6, 7.2);
+  if (al <= 0.001) return;
+  box(520, 380, 320, 104, '#ffffff', '#94a3b8', [], C.payload, al, 16, 2);
+  txt('一坨数据', 680, 432, 30, C.ink, 700, 'center', al);
+  box(1080, 380, 320, 104, '#ffffff', '#94a3b8', [], C.payload, al, 16, 2);
+  txt('收件人', 1240, 432, 30, C.ink, 700, 'center', al);
+  arrowTo(860, 432, 1060, 432, al, '#94a3b8', 3);
+}
+
+function drawSkeleton(t) {
+  const out = 1 - smooth(prog(t, 55.8, 56.6));
+  if (out <= 0.001) return;
+  const L = skLayout(t), split = L.split, cx = 960;
+  const aPayload = smooth(prog(t, 7.2, 8.6));
+  const aService = smooth(prog(t, 14.8, 16.4));
+  const aBcall = smooth(prog(t, 18.6, 20.2));
+  const aNet = smooth(prog(t, 23.8, 25.4));
+  const aLink = smooth(prog(t, 32.8, 34.0));
+
+  if (aPayload > 0) {
+    box(520, 120, 880, 88, '#f8fafc', '#94a3b8', [8, 6], C.payload, aPayload * out);
+    txt('载荷层（外部）', cx, 152, 26, '#334155', 700, 'center', aPayload * out);
+    txt('上面那一族协议栈——不解析、不操纵（我是被运的货）', cx, 182, 20, C.sub, 400, 'center', aPayload * out);
+  }
+  if (aService > 0) {
+    box(520, 232, 880, 88, '#ffffff', C.service, [], C.service, aService * out);
+    txt('服务接口层', cx, 264, 26, C.ink, 700, 'center', aService * out);
+    txt('向上承诺：怎么调我、带什么参数、承诺什么、上限多少', cx, 294, 20, C.sub, 400, 'center', aService * out);
+    arrowDown(cx, 210, 230, Math.min(aPayload, aService) * out);
+  }
+  if (aNet > 0) {
+    box(520, 344, 880, 88, '#ffffff', C.network, [], C.network, aNet * out);
+    txt('网络层', cx, 376, 26, C.ink, 700, 'center', aNet * out);
+    txt('寻址与转发：按目标地址查表 → 下一跳 / 本机交付', cx, 406, 20, C.sub, 400, 'center', aNet * out);
+    arrowDown(cx, 322, 342, Math.min(aService, aNet) * out);
+  }
+  if (aLink > 0) {
+    // outer link box grows with split
+    box(520, 456, 880, L.linkH, '#f0fdfa', C.link, [], null, aLink * out, 16, 2.5);
+    if (split < 0.999) {
+      const a0 = aLink * out * (1 - split);
+      txt('链路层', cx, 456 + 30, 26, C.ink, 700, 'center', a0);
+      txt('相邻同协议节点之间的一条链路——认领复用后裂成三个子层', cx, 456 + 60, 20, C.sub, 400, 'center', a0);
+    }
+    if (split > 0.02) {
+      const a1 = aLink * out * split;
+      ctx.save(); ctx.globalAlpha = a1;
+      ctx.beginPath(); ctx.roundRect(528, 468, 6, 32, 3); ctx.fillStyle = C.link; ctx.fill();
+      ctx.restore();
+      txt('链路层', cx, 478, 23, C.ink, 700, 'center', a1);
+      txt('顶层槽位——认领复用 → 裂成三个子层（单链路层 / 链路复用层 / 聚合链路层）', cx, 498, 16, C.sub, 400, 'center', a1);
+      const rows = [
+        ['单链路层', C.single, '解复用后「这一条」自己的账：序号 / 密钥 / 窗口 / 重传'],
+        ['链路复用层', C.mux, '按复用键，把一条承载分出多条本层通道'],
+        ['聚合链路层', C.agg, '多条收口成一条交给承载：封装、校验、聚合增强']
+      ];
+      for (let i = 0; i < rows.length; i++) {
+        const ra = aLink * out * smooth(prog(t, 36.2 + i * 0.6, 37.2 + i * 0.6));
+        if (ra <= 0.001) continue;
+        const ry = 508 + i * 58;
+        box(552, ry, 816, 50, '#ffffff', rows[i][1], [], rows[i][1], ra, 12, 1.8);
+        txt(rows[i][0], 580, ry + 25, 21, C.ink, 700, 'left', ra);
+        txt(rows[i][2], 720, ry + 25, 17, C.sub, 400, 'left', ra);
+      }
+    }
+    if (aNet > 0) arrowDown(cx, 434, 454, aLink * out);
+  }
+  if (aBcall > 0) {
+    box(520, L.bcallY, 880, 88, '#ffffff', C.bcall, [], C.bcall, aBcall * out);
+    txt('承载调用层', cx, L.bcallY + 32, 26, C.ink, 700, 'center', aBcall * out);
+    txt('向下调用承载：按它声明的参数去调，不打听它怎么载', cx, L.bcallY + 62, 20, C.sub, 400, 'center', aBcall * out);
+    if (aLink > 0) arrowDown(cx, 456 + L.linkH + 2, L.bcallY - 2, Math.min(aLink, aBcall) * out);
+  }
+  if (aPayload > 0) {
+    box(520, L.bearerY, 880, 88, '#f8fafc', '#94a3b8', [8, 6], C.payload, aPayload * out);
+    txt('承载层（外部）', cx, L.bearerY + 32, 26, '#334155', 700, 'center', aPayload * out);
+    txt('下面那一族协议栈——知道它能载，不知道它怎么载', cx, L.bearerY + 62, 20, C.sub, 400, 'center', aPayload * out);
+    if (aBcall > 0) arrowDown(cx, L.bcallY + 90, L.bearerY - 2, Math.min(aBcall, aPayload) * out);
+  }
+  // "still missing" hint during phase 2
+  const hint = env(t, 20.6, 21.4, 23.0, 23.8);
+  if (hint > 0.001) txt('中间还缺什么？', cx, 450, 26, '#94a3b8', 500, 'center', hint);
+}
+
+/* ---------- mux-key chips (right side, phase 4) ---------- */
+function drawChips(t) {
+  const al = env(t, 36.8, 37.8, 45.4, 46.1);
+  if (al <= 0.001) return;
+  txt('复用键：这一跳上怎么分出多条通道', 1450, 300, 21, C.ink, 700, 'left', al);
+  const chips = ['目标地址（地址维）', 'VID / VCI（标签维）', '标签 / MPLS（标签维）', 'SPI / GRE Key', '端口 / 五元组'];
+  for (let i = 0; i < chips.length; i++) {
+    const a = env(t, 37.3 + i * 0.3, 37.9 + i * 0.3, 45.4, 46.1);
+    if (a <= 0.001) continue;
+    const y = 338 + i * 58;
+    box(1450, y, 400, 44, '#ffffff', C.mux, [], C.mux, a * al, 22, 1.6);
+    txt(chips[i], 1474, y + 22, 18, C.sub, 500, 'left', a * al);
+  }
+}
+
+/* ---------- phase 5: six slots recap panels ---------- */
+function drawRecap(t) {
+  const out = 1 - smooth(prog(t, 55.8, 56.5));
+  const al = smooth(prog(t, 47.0, 47.8)) * out;
+  if (al <= 0.001) return;
+  // left list
+  txt('顶层六槽位（四内两外）', 64, 290, 24, C.ink, 700, 'left', al);
+  const items = [
+    ['载荷层（外部）', C.payload], ['服务接口层', C.service], ['网络层', C.network],
+    ['链路层（认领复用 → 裂三子层）', C.link], ['承载调用层', C.bcall], ['承载层（外部）', C.payload]
+  ];
+  for (let i = 0; i < items.length; i++) {
+    const a = smooth(prog(t, 47.2 + i * 0.35, 47.8 + i * 0.35));
+    if (a <= 0.001) continue;
+    ctx.save(); ctx.globalAlpha = a * out;
+    ctx.beginPath(); ctx.arc(72, 338 + i * 44, 6, 0, Math.PI * 2);
+    ctx.fillStyle = items[i][1]; ctx.fill();
+    ctx.restore();
+    txt(items[i][0], 90, 338 + i * 44, 19, C.sub, 500, 'left', a * out);
+  }
+  // right cards
+  const cards = [
+    { y: 250, title: '认领复用', big: '8 格', lines: ['链路层裂三子层 → 展开八格', '内部六格 + 上下两个角色'], n: 8, col: C.link },
+    { y: 530, title: '不认领复用', big: '6 格', lines: ['只有一格「链路层」', '如 TLS、编码调制（内部四格 + 两角色）'], n: 6, col: C.faint }
+  ];
+  for (let k = 0; k < cards.length; k++) {
+    const c = cards[k];
+    const a = smooth(prog(t, 48.4 + k * 0.6, 49.2 + k * 0.6)) * out;
+    if (a <= 0.001) continue;
+    box(1450, c.y, 400, 250, '#ffffff', c.col, [], c.col, a, 16, 2);
+    txt(c.title, 1474, c.y + 40, 22, C.ink, 700, 'left', a);
+    txt(c.big, 1810, c.y + 78, 42, c.col, 800, 'right', a);
+    txt(c.lines[0], 1474, c.y + 116, 15, C.sub, 400, 'left', a);
+    txt(c.lines[1], 1474, c.y + 140, 15, C.sub, 400, 'left', a);
+    for (let i = 0; i < c.n; i++) {
+      ctx.save(); ctx.globalAlpha = a;
+      ctx.fillStyle = ['#ec4899', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#8b5cf6', '#7c3aed', '#0ea5a4'][i];
+      ctx.beginPath(); ctx.roundRect(1474, c.y + 166 + i * 9, 150, 5, 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+}
+
+/* ---------- phase 6a: recursive stack chain ---------- */
+const CHAIN = [
+  ['HTTP', '应用协议', 6, '#ec4899'],
+  ['TLS', '表示 / 会话安全（不认领复用）', 6, '#f59e0b'],
+  ['TCP', '传输协议（认领复用：五元组）', 8, '#3b82f6'],
+  ['IP', '网络协议（认领复用：目标 IP）', 8, '#2563eb'],
+  ['以太网', '链路协议（目标 MAC + VID）', 8, '#0d9488'],
+  ['编码调制', '物理层功能（不认领复用）', 6, '#6366f1'],
+  ['光波（WDM）', '链路协议（认领复用：波长）', 8, '#7c3aed'],
+  ['光纤', '介质（递归终点）', 6, '#94a3b8']
+];
+const TICK_COLORS = ['#ec4899', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#8b5cf6', '#7c3aed', '#0ea5a4'];
+
+function ticks(x, cy, n, alpha) {
+  const y0 = cy - n * 3 + 3;
+  for (let i = 0; i < n; i++) {
+    ctx.save(); ctx.globalAlpha = alpha;
+    ctx.fillStyle = TICK_COLORS[i % TICK_COLORS.length];
+    ctx.fillRect(x, y0 + i * 6, 20, 4);
+    ctx.restore();
+  }
+}
+
+function drawChain(t) {
+  const out = 1 - smooth(prog(t, 63.9, 64.6));
+  if (out <= 0.001) return;
+  const x = 100, w = 560, h = 60, gap = 10, y0 = 132;
+  for (let i = 0; i < CHAIN.length; i++) {
+    const p = CHAIN[i];
+    const a = smooth(prog(t, 56.5 + i * 0.32, 57.0 + i * 0.32)) * out;
+    if (a <= 0.001) continue;
+    const y = y0 + i * (h + gap);
+    const slide = (1 - smooth(prog(t, 56.5 + i * 0.32, 57.0 + i * 0.32))) * 24;
+    const hi = (i === 3) ? env(t, 60.4, 61.0, 63.9, 64.6) : 0;
+    box(x - slide, y, w, h, '#ffffff', hi > 0 ? C.network : '#e2e8f0', [], p[3], a, 12, hi > 0 ? 3 : 1.5);
+    txt(p[0], x - slide + 30, y + h / 2, 23, C.ink, 700, 'left', a);
+    txt(p[1], x - slide + 215, y + h / 2, 17, C.sub, 400, 'left', a);
+    ticks(x - slide + w - 46, y + h / 2, p[2], a);
+  }
+  // right annotation
+  const ra = env(t, 59.6, 60.8, 63.9, 64.6);
+  if (ra > 0.001) {
+    txt('递归：载荷层 / 承载层 都是另一整条栈', 760, 250, 28, C.ink, 700, 'left', ra);
+    txt('以 IP 为例：', 760, 320, 22, C.sub, 600, 'left', ra);
+    txt('载荷层（外部）＝ 上方那一族协议栈（TCP / UDP / ICMP …）', 760, 368, 22, C.sub, 400, 'left', ra);
+    txt('承载层（外部）＝ 下方那一族协议栈（以太网 …）', 760, 414, 22, C.sub, 400, 'left', ra);
+    txt('每个协议框都是同一副六槽位骨架；', 760, 492, 22, C.sub, 400, 'left', ra);
+    txt('认领复用 → 链路层裂成三个子层（展开八格）。', 760, 536, 22, C.sub, 400, 'left', ra);
+  }
+}
+
+/* ---------- phase 6b: fan-out up / down ---------- */
+function drawFan(t) {
+  const al = env(t, 64.7, 65.6, 72.0, 72.5);
+  if (al <= 0.001) return;
+  // center
+  box(760, 470, 400, 96, '#ffffff', C.network, [], C.network, al, 16, 2.5);
+  txt('IPv4（网络层）', 960, 504, 28, C.ink, 700, 'center', al);
+  txt('寻址 + 转发', 960, 540, 19, C.sub, 400, 'center', al);
+  // up cards
+  const up = [['TCP', '协议号 6'], ['UDP', '协议号 17'], ['ICMP', '协议号 1']];
+  for (let i = 0; i < up.length; i++) {
+    const a = smooth(prog(t, 65.0 + i * 0.25, 65.6 + i * 0.25)) * al;
+    if (a <= 0.001) continue;
+    const cx = 600 + i * 360;
+    box(cx - 125, 200, 250, 86, '#ffffff', '#94a3b8', [], '#94a3b8', a, 14, 2);
+    txt(up[i][0], cx, 230, 26, C.ink, 700, 'center', a);
+    txt(up[i][1], cx, 262, 18, C.sub, 400, 'center', a);
+    arrowTo(960, 468, cx, 288, a, C.network, 2.5);
+  }
+  txt('交付键：协议号', 1180, 388, 22, C.network, 700, 'left', al);
+  // down cards
+  const down = [['以太网 · 实例 0', '逻辑接口 eth0'], ['以太网 · 实例 1', '逻辑接口 eth1'], ['WLAN · 实例 2', '逻辑接口 wlan0']];
+  for (let i = 0; i < down.length; i++) {
+    const a = smooth(prog(t, 65.7 + i * 0.25, 66.3 + i * 0.25)) * al;
+    if (a <= 0.001) continue;
+    const cx = 600 + i * 360;
+    box(cx - 125, 700, 250, 86, '#ffffff', C.link, [], C.link, a, 14, 2);
+    txt(down[i][0], cx, 730, 23, C.ink, 700, 'center', a);
+    txt(down[i][1], cx, 762, 18, C.sub, 400, 'center', a);
+    arrowTo(960, 568, cx, 698, a, C.link, 2.5);
+  }
+  txt('承载调用层：按路由 / 下一跳选逻辑接口', 960, 812, 21, C.link, 700, 'center', al);
+  txt('向上：载荷层是一族（按交付键分发）；向下：承载层是一族（多个逻辑接口实例，不是槽位）',
+    960, 872, 21, C.sub, 500, 'center', al);
+}
+
+/* ---------- phase 7a: parallel protocols in the same layer ---------- */
+function drawParallel(t) {
+  const al = env(t, 72.7, 73.5, 77.2, 77.8);
+  if (al <= 0.001) return;
+  txt('同一层里，也可以并行', 960, 150, 44, C.ink, 800, 'center', al);
+  // row 1 network
+  const a1 = smooth(prog(t, 73.0, 73.8)) * al;
+  txt('网络层', 110, 296, 28, C.network, 700, 'left', a1);
+  box(280, 246, 640, 100, '#ffffff', C.network, [], C.network, a1, 14, 2);
+  txt('IP：寻址与转发（数据面）', 600, 296, 24, C.ink, 700, 'center', a1);
+  box(960, 246, 720, 100, '#ffffff', '#94a3b8', [], '#94a3b8', a1, 14, 2);
+  txt('OSPF · BGP（控制面，与转发并行）', 1320, 296, 24, C.ink, 700, 'center', a1);
+  // row 2 link
+  const a2 = smooth(prog(t, 73.6, 74.4)) * al;
+  txt('链路层', 110, 566, 28, C.link, 700, 'left', a2);
+  box(280, 516, 520, 100, '#ffffff', C.link, [], C.link, a2, 14, 2);
+  txt('以太网：帧收发（数据面）', 540, 566, 24, C.ink, 700, 'center', a2);
+  box(840, 516, 840, 100, '#ffffff', '#94a3b8', [], '#94a3b8', a2, 14, 2);
+  txt('MACsec · VLAN / 802.1Q · STP（并行）', 1260, 566, 24, C.ink, 700, 'center', a2);
+  const a3 = smooth(prog(t, 74.2, 75.0)) * al;
+  txt('数据面与同层并行机制共处同一槽位——不另立层', 960, 690, 24, C.sub, 500, 'center', a3);
+}
+
+/* ---------- end card ---------- */
+function drawEnd(t) {
+  const al = smooth(prog(t, 78.0, 79.4));
+  if (al <= 0.001) return;
+  txt('同一副骨架，递归下去', 960, 450, 60, C.ink, 800, 'center', al);
+  txt('槽位给骨架 · 接口与调用给咬合 · 递归给尺度', 960, 540, 28, C.sub, 500, 'center', al);
+  ctx.save(); ctx.globalAlpha = al * 0.6; ctx.strokeStyle = C.soft; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(760, 592); ctx.lineTo(1160, 592); ctx.stroke(); ctx.restore();
+  txt('网络协议栈的同构递归模型 · IRMNPS v2.0', 960, 634, 23, C.sub, 500, 'center', al);
+  txt('github.com/rancho-dart/IRMNPS', 960, 676, 22, C.link, 600, 'center', al);
+}
+
+/* ---------- main render ---------- */
+function renderAt(t) {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+  drawBrand();
+  drawTitle(t);
+  drawIntro(t);
+  drawSkeleton(t);
+  drawChips(t);
+  drawRecap(t);
+  drawChain(t);
+  drawFan(t);
+  drawParallel(t);
+  drawEnd(t);
+  drawCaptions(t);
+}
+
+window.renderAt = renderAt;
+window.DURATION = DURATION;
+window.__ready = true;
+
+if (!location.search.includes('capture')) {
+  const t0 = performance.now();
+  (function loop(now) {
+    const t = ((now - t0) / 1000) % DURATION;
+    renderAt(t);
+    requestAnimationFrame(loop);
+  })(performance.now());
+}
+</script>
+</body>
+</html>
