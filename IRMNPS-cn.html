@@ -808,6 +808,24 @@
             padding: 4px 12px;
         }
 
+
+        /* 端际链路层：靛紫（位于服务接口层与网络层之间） */
+        .layer-tall .inner-row.e2e-layer {
+            height: auto;
+            min-height: 32px;
+            padding: 4px 12px;
+        }
+        .inner-row.e2e-layer {
+            border-left-color: #6f42c1;
+        }
+        .inner-row.e2e-layer .tag {
+            color: #6f42c1;
+        }
+        .inner-row.e2e-layer .desc .hl {
+            color: #6f42c1;
+            background: #f5f2fc;
+            border: 1px solid #d8ccf1;
+        }
         .inner-row .tag {
             font-size: 11px;
             font-weight: 500;
@@ -967,6 +985,10 @@
         /* 服务接口层：品红 */
         .ruler-zone.service {
             background: linear-gradient(to right, transparent, rgba(191, 57, 137, 0.07) 15%, rgba(191, 57, 137, 0.07) 85%, transparent);
+        }
+        /* 端际链路层：靛紫 */
+        .ruler-zone.e2e {
+            background: linear-gradient(to right, transparent, rgba(111, 66, 193, 0.07) 15%, rgba(111, 66, 193, 0.07) 85%, transparent);
         }
         /* 网络层：蓝 */
         .ruler-zone.network {
@@ -1245,15 +1267,16 @@
                     <div class="hline" id="hline-bottom"></div>
                 </div>
 
-                <!-- 背景色带：六个内部层各一条，底色与左侧对应层次主题色对齐 -->
+                <!-- 背景色带：七个内部层各一条，底色与左侧对应层次主题色对齐 -->
                 <div class="ruler-zone service" id="zone-service"></div>
+                <div class="ruler-zone e2e" id="zone-e2e"></div>
                 <div class="ruler-zone network" id="zone-network"></div>
                 <div class="ruler-zone link" id="zone-link"></div>
                 <div class="ruler-zone mux" id="zone-mux"></div>
                 <div class="ruler-zone agg" id="zone-agg"></div>
                 <div class="ruler-zone select-end" id="zone-select-end"></div>
 
-                <!-- 7条十字线 -->
+                <!-- 8条十字线 -->
                 <div class="ruler-cross" id="cross-transport-mux">
                     <div class="hline" id="hline-transport-mux"></div>
                     <div class="vmark" id="vmark-transport-mux"></div>
@@ -1261,6 +1284,10 @@
                 <div class="ruler-cross" id="cross-iface-network">
                     <div class="hline" id="hline-iface-network"></div>
                     <div class="vmark" id="vmark-iface-network"></div>
+                </div>
+                <div class="ruler-cross" id="cross-inter-network">
+                    <div class="hline" id="hline-inter-network"></div>
+                    <div class="vmark" id="vmark-inter-network"></div>
                 </div>
                 <div class="ruler-cross" id="cross-mux-network">
                     <div class="hline" id="hline-mux-network"></div>
@@ -1283,9 +1310,10 @@
                     <div class="vmark" id="vmark-down-iface"></div>
                 </div>
 
-                <!-- 8个文字标签 -->
+                <!-- 9个文字标签 -->
                 <span class="ruler-label" id="label-transport">载荷层</span>
                 <span class="ruler-label" id="label-up-interface">服务接口层</span>
+                <span class="ruler-label" id="label-e2e">端际链路</span>
                 <span class="ruler-label" id="label-mux">复用层</span>
                 <span class="ruler-label" id="label-agg">聚合链路层</span>
                 <span class="ruler-label" id="label-network">网络层</span>
@@ -1459,18 +1487,18 @@
         //  协议层生成器（方案 C）：15 个协议块由 LAYER_DATA 生成，不再手写 HTML。
         //  改文案 = 改下面的数据表；层壳 / 行壳 / 标签 / 类名 / 显隐由 renderStack() 负责。
         //  行元组：[层型, 内容]  或  [层型, '选项', 内容]
-        //    层型：iface 服务接口 / net 网络 / link 单链路 / mux 复用 / aggr 聚合链路 / send 承载调用
+        //    层型：iface 服务接口 / e2e 端际链路 / net 网络 / link 单链路 / mux 复用 / aggr 聚合链路 / send 承载调用
         //    选项：'cp'    = desc 加 cp-table（控制面 / 转发面 2×2 表格）
         //          'min32' = 该行加内联 min-height:32px（"空"行需要）
         //  内容 = desc 的**内部 HTML**，原样保留（chip / 注释 / 嵌套结构照旧）。
         // ============================================================
         const LAYER_TAGS = {
-            iface: '🧩 服务接口', net: '🌐 网络', link: '📦 单链路',
+            iface: '🧩 服务接口', e2e: '🔗 端际链路', net: '🌐 网络', link: '📦 单链路',
             mux: '📡 复用', aggr: '🔀 聚合链路', send: '🎯 承载调用',
             payload: '📄 载荷'
         };
         const LAYER_ROWCLS = {
-            iface: 'inner-row iface-layer', net: 'inner-row net-layer', link: 'inner-row link-layer',
+            iface: 'inner-row iface-layer', e2e: 'inner-row e2e-layer', net: 'inner-row net-layer', link: 'inner-row link-layer',
             mux: 'inner-row mux-layer', aggr: 'inner-row aggr-layer', send: 'inner-row select-end-layer',
             payload: 'inner-row payload-layer'
         };
@@ -1533,6 +1561,7 @@
                         <span class="dim">（由承载层关闭）</span>
                     </span>
                     `],
+                ['e2e', ''],
                 ['net', 'cp', `
                     <span class="cp-row cp-note">
                         <span class="cp-cell">跨节点转发由外部转发器（代理 / CDN / 网关）实现</span>
@@ -1611,12 +1640,13 @@
                         <span class="dim">（close_notify）</span>
                     </span>
                     `],
+                ['e2e', ''],
                 ['net', 'min32', `<span class="null-box">空</span> <span class="dim">（无网络层职能，禁止被转发）</span>`],
                 ['link', `
                     <span class="hl">加密</span>
                     <span class="hl">身份认证</span>
                     <span class="hl">完整性校验</span>
-                    <span class="dim">（无标签键，链路层不裂变）</span>
+                    <span class="dim">（无标签键，邻接链路不裂变）</span>
                     `],
                 ['send', `
                     <span class="iface-item">
@@ -1667,6 +1697,7 @@
                         <span class="dim">（四次挥手；异常时 RST 中止）</span>
                     </span>
                     `],
+                ['e2e', ''],
                 ['net', 'min32', `<span class="hl">NAT（中间盒上的隐藏网络层）</span> <span class="dim">（按 (IP, 端口) 查表，改写后转发）</span>
                     `],
                 ['link', `
@@ -1734,6 +1765,7 @@
                         <span class="hl">无连接</span>
                     </span>
                     `],
+                ['e2e', ''],
                 ['net', 'cp', `
                     <span class="cp-row cp-head">
                         <span class="cp-cell cp-control">控制面</span>
@@ -1828,6 +1860,7 @@
                         <span class="hl">按需带外（SA 删除 / 到期）</span>
                     </span>
                     `],
+                ['e2e', ''],
                 ['net', 'min32', `<span class="null-box">空</span> <span class="dim">（SPI 无地址；选路归外层 IP）</span>`],
                 ['link', `
                     <span class="hl">SA（SPI + 序列号 / 防重放）</span>
@@ -1893,6 +1926,7 @@
                         <span class="hl">无连接</span>
                     </span>
                     `],
+                ['e2e', ''],
                 ['net', 'cp', `
                     <span class="cp-row cp-head">
                         <span class="cp-cell cp-control">控制面</span>
@@ -1992,12 +2026,13 @@
                         <span class="hl">不拆（预置）</span>
                     </span>
                     `],
+                ['e2e', ''],
                 ['net', 'min32', `
                     <span class="null-box">空</span>
                     `],
                 ['link', `<span class="hl">数字 ↔ 物理信号映射（NRZ/PAM4/QAM）</span> <span class="hl">波长调制参数配置（中心频率/调制格式/FEC/功率）</span></span>
                     <span class="desc"><span class="hl">链路增强：再生中继器（O-E-O，解调→判决→再调制，理解编码、不解析上层帧；可另选波长 λ₁→λ₂）</span> <span class="hl">链路增强：带整形的光放大器（SOA 3R，波形层整形/重定时，不解码）</span>
-                    <span class="dim">（无复用键，链路层不裂变）</span>`],
+                    <span class="dim">（无复用键，邻接链路不裂变）</span>`],
                 ['send', `
                     <span class="iface-item">
                         <span class="iface-key">规划</span>
@@ -2061,6 +2096,7 @@
                         </span>
                     </span>
                     `],
+                ['e2e', ''],
                 ['net', 'cp', `
                     <span class="cp-row cp-head">
                         <span class="cp-cell cp-control">控制面</span>
@@ -2132,6 +2168,7 @@
                         <span class="hl">不拆（预置）</span>
                     </span>
                     `],
+                ['e2e', ''],
                 ['net', 'cp', `
                     <span class="cp-row cp-head">
                         <span class="cp-cell cp-control">控制面</span>
@@ -2178,6 +2215,7 @@
                         <span class="hl">不拆（预置）</span>
                     </span>
                     `],
+                ['e2e', ''],
                 ['net', 'min32', `<span class="null-box">空</span> <span class="dim">（广播投递，无转发职能）</span>`],
                 ['link', `<span class="hl">曼彻斯特编码（基带 10M，跳变中含时钟）</span> <span class="hl">冲突检测（边发边听比对，超阈值判冲突 → 上报）</span> <span class="hl">收发器（MAU）驱动 / 阻抗匹配</span> <span class="dim">（单信道基带；介质访问归以太网 CSMA/CD）</span>`],
                 ['send', `
@@ -2229,6 +2267,7 @@
                         <span class="hl">不拆（预置）</span>
                     </span>
                     `],
+                ['e2e', ''],
                 ['net', `<span class="null-box">空</span>
                     `],
                 ['link', `<span class="hl">同轴总线（细缆/粗缆）</span> <span class="dim">（共享总线介质本身）</span></span>
@@ -2266,6 +2305,7 @@
                         <span class="dim">（断连 / 漫游时由本层管理面拆除）</span>
                     </span>
                     `],
+                ['e2e', ''],
                 ['net', 'cp', `
                     <span class="cp-row cp-head">
                         <span class="cp-cell cp-control">控制面</span>
@@ -2343,6 +2383,7 @@
                         <span class="hl">不拆（预置）</span>
                     </span>
                     `],
+                ['e2e', ''],
                 ['net', `<span class="null-box">空</span> <span class="dim">（单信道调制，无转发寻址）</span>`],
                 ['link', `<span class="hl">数字 ↔ 射频信号映射（OFDM 子载波 / QAM 星座）</span> <span class="hl">信道编码（FEC）与交织</span> <span class="hl">导频 / 训练序列（信道估计）</span>`],
                 ['mux', `<span class="hl">OFDM 子载波复用（频域并行）</span> <span class="dim">（切成多条正交子信道，频域并行）</span> <span class="hl">MIMO 空间流复用（空域并行）</span> <span class="dim">（同频段多路空间流，空域并行）</span>`],
@@ -2396,6 +2437,7 @@
                         <span class="hl">本层自治</span>
                     </span>
                     `],
+                ['e2e', ''],
                 ['net', `<span class="null-box">空</span> <span class="dim">（只划分与隔离信道，无转发；策略见服务接口）</span>`],
                 ['link', `<span class="hl">信道调谐（频段 + 信道号 → 射频前端设定）</span> <span class="hl">相邻信道干扰抑制（频谱掩码 / 滤波）</span>`],
                 ['mux', `<span class="hl">频分复用（FDM）</span> <span class="dim">（频谱复用为多个信道：2.4G 1-13 / 5G 36-165，20-160MHz）</span>`],
@@ -2451,6 +2493,7 @@
                         <span class="hl">不拆（建成即固定）</span>
                     </span>
                     `],
+                ['e2e', ''],
                 ['net', `
                     <span class="null-box">空</span>
                     `],
@@ -2484,10 +2527,10 @@
                     const inner = r.length > 2 ? r[2] : r[1];
                     const rowStyle = opt.indexOf('min32') >= 0 ? ' style="min-height:32px;"' : '';
                     const descCls = 'desc' + (opt.indexOf('cp') >= 0 ? ' cp-table' : '');
-                    const tagText = (isNomux && kind === 'link') ? '📦 链路层' : LAYER_TAGS[kind];
+                    const tagText = (isNomux && kind === 'link') ? '📦 邻接链路' : LAYER_TAGS[kind];
                     let out = '';
                     if (!isNomux && kind === 'link') {
-                        out += '<div class="inner-row link-head-layer"><div class="link-head-title" title="顶层槽位——认领复用 → 裂成三个子层"><span class="tag">📦 链路层</span></div>' + '\n' + ' '.repeat(24);
+                        out += '<div class="inner-row link-head-layer"><div class="link-head-title" title="顶层槽位——认领复用 → 裂成三个子层"><span class="tag">📦 邻接链路</span></div>' + '\n' + ' '.repeat(24);
                         out += '<div class="link-children">' + '\n' + ' '.repeat(24);
                         linkOpen = true;
                     }
@@ -2546,7 +2589,8 @@
 
         // 每个协议的标尺映射（承载调用层位于本层底部）：
         // transport_mux: 载荷层↔服务接口 分界 → 对准当前协议层的上边界 (top)
-        // iface_network: 服务接口↔网络层 分界 → 对准当前协议层接口/网络分隔线 (dividerIface)
+        // iface_network: 服务接口↔端际链路层 分界 → 对准当前协议层接口/端际分隔线 (dividerIface)
+        // inter_network: 端际链路层↔网络层 分界 → 对准当前协议层端际/网络分隔线 (dividerInterNet)
         // mux_network: 网络层↔单链路层 分界 → 对准当前协议层网络/单链路分隔线 (dividerNet)
         // link_network: 单链路层↔复用层 分界 → 对准当前协议层单链路/复用分隔线 (dividerMux)
         // link_select: 复用层↔聚合链路层 分界 → 对准当前协议层复用/聚合链路分隔线 (dividerSelectEnd)
@@ -2559,6 +2603,7 @@
             'user': {
                 transport_mux: { boundary: 'dividerPayload', state: null },
                 iface_network: { boundary: 'dividerPayload', state: null },
+                inter_network: { boundary: 'dividerInterNet', state: null },
                 mux_network: { boundary: 'dividerPayload', state: null },
                 link_network: { boundary: 'dividerPayload', state: null },
                 link_select: { boundary: 'dividerPayload', state: null },
@@ -2568,6 +2613,7 @@
             'app': {
                 transport_mux: { boundary: 'top', state: null },
                 iface_network: { boundary: 'dividerIface', state: null },
+                inter_network: { boundary: 'dividerInterNet', state: null },
                 mux_network: { boundary: 'dividerNet', state: null },
                 link_network: { boundary: 'dividerMux', state: 'highlight' },
                 link_select: { boundary: 'dividerSelectEnd', state: 'highlight' },
@@ -2577,6 +2623,7 @@
             'tls': {
                 transport_mux: { boundary: 'top', state: null },
                 iface_network: { boundary: 'dividerIface', state: null },
+                inter_network: { boundary: 'dividerInterNet', state: null },
                 mux_network: { boundary: 'dividerNet', state: null },
                 link_network: { boundary: 'dividerMux', state: 'highlight' },
                 link_select: { boundary: 'dividerSelectEnd', state: 'highlight' },
@@ -2586,6 +2633,7 @@
             'tcp': {
                 transport_mux: { boundary: 'top', state: null },
                 iface_network: { boundary: 'dividerIface', state: 'glow' },
+                inter_network: { boundary: 'dividerInterNet', state: 'glow' },
                 mux_network: { boundary: 'dividerNet', state: 'glow' },
                 link_network: { boundary: 'dividerMux', state: 'glow' },
                 link_select: { boundary: 'dividerSelectEnd', state: 'glow' },
@@ -2595,6 +2643,7 @@
             'ip': {
                 transport_mux: { boundary: 'top', state: 'glow' },
                 iface_network: { boundary: 'dividerIface', state: 'glow' },
+                inter_network: { boundary: 'dividerInterNet', state: 'glow' },
                 mux_network: { boundary: 'dividerNet', state: 'glow' },
                 link_network: { boundary: 'dividerMux', state: 'glow' },
                 link_select: { boundary: 'dividerSelectEnd', state: 'glow' },
@@ -2605,6 +2654,7 @@
             'esp': {
                 transport_mux: { boundary: 'top', state: 'glow' },
                 iface_network: { boundary: 'dividerIface', state: 'glow' },
+                inter_network: { boundary: 'dividerInterNet', state: 'glow' },
                 mux_network: { boundary: 'dividerNet', state: 'glow' },
                 link_network: { boundary: 'dividerMux', state: 'glow' },
                 link_select: { boundary: 'dividerSelectEnd', state: 'glow' },
@@ -2614,6 +2664,7 @@
             'ip-outer': {
                 transport_mux: { boundary: 'top', state: 'glow' },
                 iface_network: { boundary: 'dividerIface', state: 'glow' },
+                inter_network: { boundary: 'dividerInterNet', state: 'glow' },
                 mux_network: { boundary: 'dividerNet', state: 'glow' },
                 link_network: { boundary: 'dividerMux', state: 'glow' },
                 link_select: { boundary: 'dividerSelectEnd', state: 'glow' },
@@ -2623,6 +2674,7 @@
             'eth': {
                 transport_mux: { boundary: 'top', state: 'glow' },
                 iface_network: { boundary: 'dividerIface', state: 'glow' },
+                inter_network: { boundary: 'dividerInterNet', state: 'glow' },
                 mux_network: { boundary: 'dividerNet', state: 'glow' },
                 link_network: { boundary: 'dividerMux', state: 'glow' },
                 link_select: { boundary: 'dividerSelectEnd', state: 'glow' },
@@ -2632,6 +2684,7 @@
             'physical': {
                 transport_mux: { boundary: 'top', state: null },
                 iface_network: { boundary: 'dividerIface', state: 'highlight' },
+                inter_network: { boundary: 'dividerInterNet', state: 'highlight' },
                 mux_network: { boundary: 'dividerNet', state: 'highlight' },
                 link_network: { boundary: 'dividerMux', state: 'highlight' },
                 link_select: { boundary: 'dividerSelectEnd', state: 'highlight' },
@@ -2641,6 +2694,7 @@
             'wave': {
                 transport_mux: { boundary: 'top', state: null },
                 iface_network: { boundary: 'dividerIface', state: 'highlight' },
+                inter_network: { boundary: 'dividerInterNet', state: 'highlight' },
                 mux_network: { boundary: 'dividerNet', state: 'highlight' },
                 link_network: { boundary: 'dividerMux', state: 'highlight' },
                 link_select: { boundary: 'dividerSelectEnd', state: 'highlight' },
@@ -2650,6 +2704,7 @@
             'fiber': {
                 transport_mux: { boundary: 'top', state: null },
                 iface_network: { boundary: 'dividerIface', state: 'highlight' },
+                inter_network: { boundary: 'dividerInterNet', state: 'highlight' },
                 mux_network: { boundary: 'dividerNet', state: 'highlight' },
                 link_network: { boundary: 'dividerMux', state: 'highlight' },
                 link_select: { boundary: 'dividerSelectEnd', state: null },
@@ -2659,6 +2714,7 @@
             'wlan': {
                 transport_mux: { boundary: 'top', state: 'glow' },
                 iface_network: { boundary: 'dividerIface', state: 'glow' },
+                inter_network: { boundary: 'dividerInterNet', state: 'glow' },
                 mux_network: { boundary: 'dividerNet', state: 'glow' },
                 link_network: { boundary: 'dividerMux', state: 'glow' },
                 link_select: { boundary: 'dividerSelectEnd', state: 'glow' },
@@ -2668,6 +2724,7 @@
             'rfmod': {
                 transport_mux: { boundary: 'top', state: null },
                 iface_network: { boundary: 'dividerIface', state: 'highlight' },
+                inter_network: { boundary: 'dividerInterNet', state: 'highlight' },
                 mux_network: { boundary: 'dividerNet', state: 'highlight' },
                 link_network: { boundary: 'dividerMux', state: 'highlight' },
                 link_select: { boundary: 'dividerSelectEnd', state: 'highlight' },
@@ -2677,6 +2734,7 @@
             'freq': {
                 transport_mux: { boundary: 'top', state: null },
                 iface_network: { boundary: 'dividerIface', state: 'highlight' },
+                inter_network: { boundary: 'dividerInterNet', state: 'highlight' },
                 mux_network: { boundary: 'dividerNet', state: 'highlight' },
                 link_network: { boundary: 'dividerMux', state: 'highlight' },
                 link_select: { boundary: 'dividerSelectEnd', state: 'highlight' },
@@ -2686,6 +2744,7 @@
             'air': {
                 transport_mux: { boundary: 'top', state: null },
                 iface_network: { boundary: 'dividerIface', state: 'highlight' },
+                inter_network: { boundary: 'dividerInterNet', state: 'highlight' },
                 mux_network: { boundary: 'dividerNet', state: 'highlight' },
                 link_network: { boundary: 'dividerMux', state: 'highlight' },
                 link_select: { boundary: 'dividerSelectEnd', state: null },
@@ -2695,6 +2754,7 @@
             'cmod': {
                 transport_mux: { boundary: 'top', state: null },
                 iface_network: { boundary: 'dividerIface', state: 'highlight' },
+                inter_network: { boundary: 'dividerInterNet', state: 'highlight' },
                 mux_network: { boundary: 'dividerNet', state: 'highlight' },
                 link_network: { boundary: 'dividerMux', state: 'highlight' },
                 link_select: { boundary: 'dividerSelectEnd', state: 'highlight' },
@@ -2704,6 +2764,7 @@
             'coax': {
                 transport_mux: { boundary: 'top', state: null },
                 iface_network: { boundary: 'dividerIface', state: 'highlight' },
+                inter_network: { boundary: 'dividerInterNet', state: 'highlight' },
                 mux_network: { boundary: 'dividerNet', state: 'highlight' },
                 link_network: { boundary: 'dividerMux', state: 'highlight' },
                 link_select: { boundary: 'dividerSelectEnd', state: null },
@@ -2722,6 +2783,7 @@
         const hlines = {
             transport_mux: document.getElementById('hline-transport-mux'),
             iface_network: document.getElementById('hline-iface-network'),
+            inter_network: document.getElementById('hline-inter-network'),
             mux_network: document.getElementById('hline-mux-network'),
             link_network: document.getElementById('hline-link-network'),
             link_select: document.getElementById('hline-link-select'),
@@ -2731,6 +2793,7 @@
         const vmarks = {
             transport_mux: document.getElementById('vmark-transport-mux'),
             iface_network: document.getElementById('vmark-iface-network'),
+            inter_network: document.getElementById('vmark-inter-network'),
             mux_network: document.getElementById('vmark-mux-network'),
             link_network: document.getElementById('vmark-link-network'),
             link_select: document.getElementById('vmark-link-select'),
@@ -2740,6 +2803,7 @@
         const crosses = {
             transport_mux: document.getElementById('cross-transport-mux'),
             iface_network: document.getElementById('cross-iface-network'),
+            inter_network: document.getElementById('cross-inter-network'),
             mux_network: document.getElementById('cross-mux-network'),
             link_network: document.getElementById('cross-link-network'),
             link_select: document.getElementById('cross-link-select'),
@@ -2749,6 +2813,7 @@
         const labels = {
             transport: document.getElementById('label-transport'),
             up_interface: document.getElementById('label-up-interface'),
+            e2e: document.getElementById('label-e2e'),
             network: document.getElementById('label-network'),
             link: document.getElementById('label-link'),
             mux: document.getElementById('label-mux'),
@@ -2778,13 +2843,14 @@
         }
 
         const DEFAULT_POSITIONS = {
-            transport_mux: 0.125,
-            iface_network: 0.25,
-            mux_network: 0.375,
-            link_network: 0.5,
-            link_select: 0.625,
-            select_end: 0.75,
-            down_iface: 0.875
+            transport_mux: 0.1111,
+            iface_network: 0.2222,
+            inter_network: 0.3333,
+            mux_network: 0.4444,
+            link_network: 0.5556,
+            link_select: 0.6667,
+            select_end: 0.7778,
+            down_iface: 0.8889
         };
 
         // ============================================================
@@ -2855,14 +2921,15 @@
                 // divider 定位到两行间隙中点（两行居中后即层中点），与左侧分隔线对齐
                 // 编码调制层网络层较高，其分隔线位置与普通层不同，使用按层测量的偏移
                 const proto = el.dataset.protocol;
-                const offs = DIVIDER_OFFSETS[proto] || { dividerPayload: DIVIDER_OFFSET, dividerIface: DIVIDER_OFFSET, dividerMux: DIVIDER_OFFSET, dividerNet: DIVIDER_OFFSET, dividerSelectEnd: DIVIDER_OFFSET, dividerDown: DIVIDER_OFFSET };
+                const offs = DIVIDER_OFFSETS[proto] || { dividerPayload: DIVIDER_OFFSET, dividerIface: DIVIDER_OFFSET, dividerInterNet: DIVIDER_OFFSET, dividerMux: DIVIDER_OFFSET, dividerNet: DIVIDER_OFFSET, dividerSelectEnd: DIVIDER_OFFSET, dividerDown: DIVIDER_OFFSET };
                 const dividerPayload = (layerTopPx + LAYER_BORDER_TOP + offs.dividerPayload) / finalRulerH;
                 const dividerIface = (layerTopPx + LAYER_BORDER_TOP + offs.dividerIface) / finalRulerH;
+                const dividerInterNet = (layerTopPx + LAYER_BORDER_TOP + offs.dividerInterNet) / finalRulerH;
                 const dividerMux = (layerTopPx + LAYER_BORDER_TOP + offs.dividerMux) / finalRulerH;
                 const dividerNet = (layerTopPx + LAYER_BORDER_TOP + offs.dividerNet) / finalRulerH;
                 const dividerSelectEnd = (layerTopPx + LAYER_BORDER_TOP + offs.dividerSelectEnd) / finalRulerH;
                 const dividerDown = (layerTopPx + LAYER_BORDER_TOP + offs.dividerDown) / finalRulerH;
-                boundaries.push({ top, bottom, dividerPayload, dividerIface, dividerMux, dividerNet, dividerSelectEnd, dividerDown });
+                boundaries.push({ top, bottom, dividerPayload, dividerIface, dividerInterNet, dividerMux, dividerNet, dividerSelectEnd, dividerDown });
                 y += h + gap;
             });
             return boundaries;
@@ -2899,19 +2966,20 @@
         // 边缘延伸：无服务接口行时最上可见色带延伸到层顶（transport_mux）；
         // 无复用/协议接口/承载调用行时最下可见色带延伸到层底（down_iface），避免背景缺口。
         function positionRulerZones(pos, show = {}) {
-            const order = ['zone-service', 'zone-network', 'zone-link', 'zone-mux', 'zone-agg', 'zone-select-end'];
+            const order = ['zone-service', 'zone-e2e', 'zone-network', 'zone-link', 'zone-mux', 'zone-agg', 'zone-select-end'];
             const zones = {
                 'zone-service':   { top: pos.transport_mux, bottom: pos.iface_network,  on: show.service },
-                'zone-network':   { top: pos.iface_network, bottom: pos.mux_network,     on: show.network },
+                'zone-e2e':       { top: pos.iface_network, bottom: pos.inter_network,  on: show.e2e },
+                'zone-network':   { top: pos.inter_network, bottom: pos.mux_network,    on: show.network },
                 'zone-link':      { top: pos.mux_network,   bottom: pos.link_network,    on: show.link },
                 'zone-mux':       { top: pos.link_network,  bottom: pos.link_select,     on: show.mux },
                 'zone-agg':       { top: pos.link_select,   bottom: pos.select_end,      on: show.agg },
                 'zone-select-end':{ top: pos.select_end,    bottom: pos.down_iface,      on: show.selectEnd }
             };
             const visible = order.filter(name => zones[name].on);
-            // 最上可见色带的顶边：若 service 不可见（无服务接口行），顶到层顶
-            if (visible.length && !zones['zone-service'].on && zones['zone-network'].on) {
-                zones['zone-network'].top = pos.transport_mux;
+            // 最上可见色带的顶边：若其上没有可见色带，顶到层顶
+            if (visible.length && visible[0] !== 'zone-service') {
+                zones[visible[0]].top = pos.transport_mux;
             }
             // 最下可见色带的底边：若其下方无任何可见色带（无复用/协议接口/承载调用行），底到层底
             const lastVisible = visible[visible.length - 1];
@@ -2949,7 +3017,7 @@
                 : document.querySelector('.layer.active');
             const hasPayloadRow = !!(payloadHostLayer && payloadHostLayer.querySelector('.inner-row.payload-layer'));
             if (!mapping) {
-                const crossNames = ['transport_mux', 'iface_network', 'mux_network', 'link_network', 'link_select', 'select_end', 'down_iface'];
+                const crossNames = ['transport_mux', 'iface_network', 'inter_network', 'mux_network', 'link_network', 'link_select', 'select_end', 'down_iface'];
                 crossNames.forEach(name => {
                     const hline = hlines[name];
                     const vmark = vmarks[name];
@@ -2962,14 +3030,15 @@
                 cross.dataset.rawTop = defaultPos;
                 });
                 const defaultLabelPositions = {
-                    transport: 6.25,
-                    up_interface: 18.75,
-                    network: 31.25,
-                    link: 43.75,
-                    mux: 56.25,
-                    agg: 68.75,
-                    select_end: 81.25,
-                    bearing: 93.75
+                    transport: 5.56,
+                    up_interface: 16.67,
+                    e2e: 27.78,
+                    network: 38.89,
+                    link: 50.00,
+                    mux: 61.11,
+                    agg: 72.22,
+                    select_end: 83.33,
+                    bearing: 94.44
                 };
                 Object.keys(labels).forEach(key => {
                     labels[key].className = 'ruler-label';
@@ -2978,7 +3047,7 @@
                 });
                 labels.link.textContent = '单链路层';
                 labels.mux.textContent = '复用层';
-                positionRulerZones(DEFAULT_POSITIONS, { service: true, network: true, link: true, mux: true, agg: true, selectEnd: true }); // 复位：色带回到默认分界位置
+                positionRulerZones(DEFAULT_POSITIONS, { service: true, e2e: true, network: true, link: true, mux: true, agg: true, selectEnd: true }); // 复位：色带回到默认分界位置
                 rulerLine.className = 'ruler-line';
                 rulerPanel.classList.remove('active');
                 rulerPanel.classList.add('dimmed'); // 无悬停：标尺变暗
@@ -2998,12 +3067,13 @@
                 ? Array.prototype.find.call(layerEls, l => l.dataset.protocol === protocolKey) || null
                 : document.querySelector('.layer.active');
             const hasIfaceRow = !!(activeLayerEl && activeLayerEl.querySelector('.inner-row.iface-layer:not(.down-iface-layer)'));
+            const hasE2eRow = !!(activeLayerEl && activeLayerEl.querySelector('.inner-row.e2e-layer'));
             const hasNetRow = !!(activeLayerEl && activeLayerEl.querySelector('.inner-row.net-layer'));
             const hasLinkRow = !!(activeLayerEl && activeLayerEl.querySelector('.inner-row.link-layer'));
             const hasMuxRow = !!(activeLayerEl && activeLayerEl.querySelector('.inner-row.mux-layer'));
             const hasAggRow = !!(activeLayerEl && activeLayerEl.querySelector('.inner-row.aggr-layer'));
             const hasSelectEndRow = !!(activeLayerEl && activeLayerEl.querySelector('.inner-row.select-end-layer'));
-            const crossNames = ['transport_mux', 'iface_network', 'mux_network', 'link_network', 'link_select', 'select_end', 'down_iface'];
+            const crossNames = ['transport_mux', 'iface_network', 'inter_network', 'mux_network', 'link_network', 'link_select', 'select_end', 'down_iface'];
             crossNames.forEach(name => {
                 const hline = hlines[name];
                 const vmark = vmarks[name];
@@ -3026,6 +3096,8 @@
                         offset = b.dividerPayload;
                     } else if (boundary === 'dividerIface') {
                         offset = b.dividerIface;
+                    } else if (boundary === 'dividerInterNet') {
+                        offset = b.dividerInterNet;
                     } else if (boundary === 'dividerMux') {
                         offset = b.dividerMux;
                     } else if (boundary === 'dividerSelectEnd') {
@@ -3058,6 +3130,7 @@
                 // 承载层不存在时（最下层）隐藏其上方分界线 down_iface
                 const hideCross = (name === 'transport_mux' && isTopLayer && !hasPayloadRow) ||
                                   (name === 'iface_network' && !hasIfaceRow) ||
+                                  (name === 'inter_network' && (!hasE2eRow || !hasNetRow)) ||
                                   (name === 'link_network' && !hasMuxRow) ||
                                   (name === 'link_select' && (!hasAggRow || !hasMuxRow)) ||
                                   (name === 'select_end' && (!hasSelectEndRow || !hasAggRow)) ||
@@ -3088,6 +3161,7 @@
             // 背景色带跟随十字线定位；层缺失对应行时隐藏该层色带
             positionRulerZones(rawCrossPositions, {
                 service: hasIfaceRow,
+                e2e: hasE2eRow,
                 network: hasNetRow,
                 link: hasLinkRow,
                 mux: hasMuxRow,
@@ -3102,7 +3176,8 @@
             const labelPositions = {
                 transport: transportMid,
                 up_interface: (crossPositions.transport_mux + crossPositions.iface_network) / 2,
-                network: (crossPositions.iface_network + crossPositions.mux_network) / 2,
+                e2e: (crossPositions.iface_network + crossPositions.inter_network) / 2,
+                network: (crossPositions.inter_network + crossPositions.mux_network) / 2,
                 link: (crossPositions.mux_network + crossPositions.link_network) / 2,
                 mux: (crossPositions.link_network + crossPositions.link_select) / 2,
                 agg: (crossPositions.link_select + crossPositions.select_end) / 2,
@@ -3113,6 +3188,7 @@
             const labelStates = {
                 transport: mapping.transport_mux.state,
                 up_interface: mapping.iface_network.state,
+                e2e: mapping.inter_network ? mapping.inter_network.state : null,
                 network: mapping.mux_network.state,
                 link: mapping.link_network.state,
                 mux: mapping.link_select.state,
@@ -3135,14 +3211,18 @@
                 // 最上层之上没有载荷层（但层内含载荷行的应用层例外）、复用层/聚合链路层缺失（如光纤层）、
                 // 最下层之下没有承载层 → 隐藏对应标签
                 if (key === 'link') {
-                    label.textContent = hasMuxRow ? '单链路层' : '链路层';
+                    label.textContent = hasMuxRow ? '单链路层' : '邻接链路';
                 } else if (key === 'mux') {
                     label.textContent = '复用层';
+                } else if (key === 'e2e') {
+                    label.textContent = '端际链路';
                 }
                 if (key === 'transport') {
                     label.style.display = (isTopLayer && !hasPayloadRow) ? 'none' : '';
                 } else if (key === 'up_interface') {
                     label.style.display = hasIfaceRow ? '' : 'none';
+                } else if (key === 'e2e') {
+                    label.style.display = hasE2eRow ? '' : 'none';
                 } else if (key === 'network') {
                     label.style.display = hasNetRow ? '' : 'none';
                 } else if (key === 'link') {
@@ -3177,7 +3257,7 @@
         let DIVIDER_OFFSETS = {};
 
         // 各分隔线的缺省偏移（层内缺行、无法测量时使用）
-        const DEFAULT_ROW_OFFSETS = { dividerPayload: 46, dividerIface: 46, dividerMux: 46, dividerNet: 46, dividerSelectEnd: 46, dividerDown: 46 };
+        const DEFAULT_ROW_OFFSETS = { dividerPayload: 46, dividerIface: 46, dividerInterNet: 46, dividerMux: 46, dividerNet: 46, dividerSelectEnd: 46, dividerDown: 46 };
 
         function measureRowOffsets(el) {
             const sample = el || document.getElementById('layer-app');
@@ -3185,6 +3265,7 @@
             if (!sample || !body) return Object.assign({}, DEFAULT_ROW_OFFSETS);
             const payloadRow = body.querySelector('.inner-row.payload-layer');
             const ifaceRow = body.querySelector('.inner-row.iface-layer:not(.down-iface-layer)');
+            const e2eRow = body.querySelector('.inner-row.e2e-layer');
             const netRow = body.querySelector('.inner-row.net-layer');
             const linkRow = body.querySelector('.inner-row.link-layer');
             const linkHeadRow = body.querySelector('.inner-row.link-head-layer');
@@ -3210,14 +3291,23 @@
             }
             // 接口层↔网络层 / 网络层↔单链路层：需要网络行与单链路行
             let ifaceMid = null;
+            let interNetMid = null;
             let linkMid = null;
             if (netRow && linkRow) {
                 const netRect = netRow.getBoundingClientRect();
                 const linkRect = linkRow.getBoundingClientRect();
-                // 接口层↔网络层 分界：接口行底边与网络行顶边的中点
-                ifaceMid = ifaceRow
-                    ? (ifaceRow.getBoundingClientRect().bottom + netRect.top) / 2
-                    : netRect.top;
+                const e2eRect = e2eRow ? e2eRow.getBoundingClientRect() : null;
+                // 服务接口↔端际链路 / 端际链路↔网络 分界：相邻两行的中点
+                if (e2eRect) {
+                    ifaceMid = ifaceRow
+                        ? (ifaceRow.getBoundingClientRect().bottom + e2eRect.top) / 2
+                        : e2eRect.top;
+                    interNetMid = (e2eRect.bottom + netRect.top) / 2;
+                } else {
+                    ifaceMid = ifaceRow
+                        ? (ifaceRow.getBoundingClientRect().bottom + netRect.top) / 2
+                        : netRect.top;
+                }
                 const linkTopEl = linkHeadRow || linkRow;
                 linkMid = (netRect.bottom + linkTopEl.getBoundingClientRect().top) / 2;
             }
@@ -3256,6 +3346,7 @@
             return {
                 dividerPayload: payloadMid == null ? DEFAULT_ROW_OFFSETS.dividerPayload : Math.round(payloadMid - layerTopPx),
                 dividerIface: ifaceMid == null ? DEFAULT_ROW_OFFSETS.dividerIface : Math.round(ifaceMid - layerTopPx),
+                dividerInterNet: interNetMid == null ? DEFAULT_ROW_OFFSETS.dividerInterNet : Math.round(interNetMid - layerTopPx),
                 dividerMux: muxMid == null ? DEFAULT_ROW_OFFSETS.dividerMux : Math.round(muxMid - layerTopPx),
                 dividerNet: linkMid == null ? DEFAULT_ROW_OFFSETS.dividerNet : Math.round(linkMid - layerTopPx),
                 dividerSelectEnd: selectEndMid == null ? DEFAULT_ROW_OFFSETS.dividerSelectEnd : Math.round(selectEndMid - layerTopPx),
