@@ -874,6 +874,18 @@
             flex-shrink: 0;
         }
 
+        .inner-row .submit-badge {
+            flex: 0 0 auto;
+            font-size: 10px;
+            line-height: 1;
+            color: #0954a5;
+            background: #eef6ff;
+            border: 1px dashed #a9cdf3;
+            border-radius: 10px;
+            padding: 3px 7px;
+            white-space: nowrap;
+        }
+
         .inner-row .desc {
             font-size: 13px;
             color: #1f2328;
@@ -1355,6 +1367,14 @@
     <div class="notes-block">
         <h2>单协议的各层次</h2>
         <p>每个中间层协议按同一副骨架展开（自顶向下）：<b>顶层六个槽位</b>——内部四个：服务接口层、网络层、链路层、承载调用层；上下两个外部角色：载荷层、承载层。<b>认领复用的协议</b>，<b>链路层</b>裂成三个子层（单链路层 / 复用层 / 聚合链路层）——内部共六格、展开后八格；<b>不认领复用的协议</b>，<b>链路层</b>不裂变，只有一格「链路层」——内部四格、共六格。这些层次是<b>同一协议自身的功能分解</b>，共同对外只露出两个面：顶上是<b>一个服务接口层</b>（对上层协议）、底下是<b>一个承载调用层</b>（对下层协议）；<strong>载荷层与承载层是外部层次</strong>——它们指向相邻的上层 / 下层协议，是递归的接口。这些槽位是<b>结构槽位</b>（角色 / 位置），<b>而非机制清单</b>——模型的边界在于：它描述的是“任意中间层协议的<b>递归转发 / 承载结构</b>”，而非枚举现代网络中的全部机制。</p>
+        <p><b>紧邻服务接口层下面的那一格，是本协议向上层提交的服务本身</b>——服务接口层是它的契约（承诺 / 参数 / 交付 / 建链 / 拆链），它是契约所指的实体；上级协议的「承载层（外部）」指的就是它。按协议是否具备网络层、是否认领复用，它有四种形态：</p>
+        <ul class="cell-list">
+            <li><b>链路层</b>——无网络层、不认领复用（如 TLS、编码调制、同轴、空口）：整格就是提交出去的链路；</li>
+            <li><b>单链路层</b>——无网络层、认领复用（如 ESP、射频编码调制、频段复用）：链路层裂出的单条通道；</li>
+            <li><b>端际链路层</b>——有网络层、不认领复用（如光纤）：链路被网络层裂成端际 / 邻接两层之后，紧邻服务接口层的那一侧；</li>
+            <li><b>端际单链路层</b>——有网络层、认领复用（如 HTTP、TCP、IP、以太网、光波 WDM、WLAN）：端际链路层裂出的单条端到端通道。</li>
+        </ul>
+        <p>对上层而言，这四种形态都只是一个<b>可承载的链路对象</b>；上层经服务接口层调用它，不必知道它由哪一种内部结构造出。</p>
         <table class="layer-table">
             <thead>
                 <tr>
@@ -1684,6 +1704,9 @@
                     : L;
                 const rows = rowSrc.rows || [];
                 let openGroup = false;
+                let markNextHead = false;
+                let serviceMarked = false;
+                const SERVICE_BADGE = '<span class="submit-badge" title="紧邻服务接口层的这一格，就是本协议向上层提交的服务本身">↑ 对外提交的服务</span>';
                 const parts = [];
                 rows.forEach(function (r) {
                     const kind = r[0];
@@ -1693,17 +1716,22 @@
                     const descCls = 'desc' + (inner.indexOf('cp-row') >= 0 ? ' cp-table' : '');
                     if (HEAD_CLS[kind]) {
                         if (openGroup) parts.push('</div></div>');
+                        if (!serviceMarked) markNextHead = true;
                         parts.push('<div class="' + HEAD_CLS[kind] + '"><div class="link-head-title" title="' + HEAD_TITLE[kind] + '"><span class="tag">' + LAYER_TAGS[kind] + '</span></div><div class="link-children">');
                         openGroup = true;
                         return;
                     }
                     if (CHILD_CLS[kind]) {
                         if (!openGroup) { openGroup = true; parts.push('<div class="link-children">'); }
-                        parts.push('<div class="' + CHILD_CLS[kind] + '"' + rowStyle + '><span class="tag">' + LAYER_TAGS[kind] + '</span><span class="' + descCls + '">' + inner + '</span></div>');
+                        let badge = '';
+                        if (markNextHead && !serviceMarked) { badge = SERVICE_BADGE; serviceMarked = true; markNextHead = false; }
+                        parts.push('<div class="' + CHILD_CLS[kind] + '"' + rowStyle + '><span class="tag">' + LAYER_TAGS[kind] + '</span>' + badge + '<span class="' + descCls + '">' + inner + '</span></div>');
                         return;
                     }
                     if (openGroup) { parts.push('</div></div>'); openGroup = false; }
-                    parts.push('<div class="' + LAYER_ROWCLS[kind] + '"' + rowStyle + '><span class="tag">' + LAYER_TAGS[kind] + '</span><span class="' + descCls + '">' + inner + '</span></div>');
+                    let badgeN = '';
+                    if (!serviceMarked && (kind === 'e2e' || kind === 'link')) { badgeN = SERVICE_BADGE; serviceMarked = true; }
+                    parts.push('<div class="' + LAYER_ROWCLS[kind] + '"' + rowStyle + '><span class="tag">' + LAYER_TAGS[kind] + '</span>' + badgeN + '<span class="' + descCls + '">' + inner + '</span></div>');
                 });
                 if (openGroup) parts.push('</div></div>');
                 body += parts.join('\n' + ' '.repeat(24));
