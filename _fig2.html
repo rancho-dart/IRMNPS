@@ -2,98 +2,135 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>图 1：六个槽位</title>
+<title>图 1：协议的通用层次（有网络层 / 无网络层）</title>
 <style>
   html,body{margin:0;padding:0;background:#fff;font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;}
-  #fig{display:block;width:1000px;height:604px;background:#fff;}
 </style>
 </head>
 <body>
-<div id="fig"></div>
-<script>
-const SANS = '"Noto Sans SC","Microsoft YaHei",sans-serif';
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="790" viewBox="0 0 1000 790" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif">
+  <rect width="1000" height="790" fill="#ffffff"/>
+  <text x="44" y="42" font-size="21" font-weight="700" fill="#0f172a">协议的通用层次：两种形态，一副骨架</text>
+  <text x="44" y="67" font-size="13" fill="#475569">同一副骨架，递归三圈；服务接口面、承载调用面是接口面不是处理层；上下两格是角色。</text>
 
-const slots = [
-  { key:'payload', name:'载荷层（外部）', desc:'上面那一族协议栈——不解析、不操纵（我是被运的货）', role:true,  color:'#94a3b8' },
-  { key:'svc',     name:'服务接口层',     desc:'向上承诺：怎么调我、带什么参数、承诺什么、上限多少', role:false, color:'#f6b0c0' },
-  { key:'net',     name:'网络层',         desc:'在间接相邻的节点之间转发与寻址',                     role:false, color:'#2563eb' },
-  { key:'link',    name:'链路层',         desc:'不认领复用只有这一格；认领复用 → 裂成三个子层', role:false, color:'#0ea5a4', head:true },
-  { key:'single',  name:'单链路层',       desc:'解复用后「这一条」自己的账：序号、密钥、窗口、重传',   role:false, color:'#d97706', sub:true },
-  { key:'mux',     name:'复用层',     desc:'按复用键，把一条承载分出多条本层通道',                 role:false, color:'#7c3aed', sub:true },
-  { key:'agg',     name:'聚合链路层',     desc:'多条收口成一条交给承载：封装、校验、聚合增强',         role:false, color:'#0ea5a4', sub:true },
-  { key:'call',    name:'承载调用层',     desc:'向下调用承载：按它声明的参数去调，不打听它怎么载',     role:false, color:'#34bdf3' },
-  { key:'bearer',  name:'承载层（外部）', desc:'下面那一族协议栈——知道它能载，不知道它怎么载',       role:true,  color:'#94a3b8' },
-];
+  <!-- ==== 有网络层 ==== -->
+  <text x="44" y="104" font-size="14.5" font-weight="700" fill="#0f172a">有网络层（内部四格：端际链路 / 网络层 / 邻接链路 + 两个接口面）</text>
 
-const W = 1000, gap = 4, x0 = 120, x1 = 660;
-let y = 96;
-const bars = [];
-slots.forEach(s => {
-  const h = s.sub ? 34 : (s.head ? 38 : 46);
-  const x = s.sub ? x0 + 22 : x0;
-  const right = s.sub ? x1 - 16 : x1;
-  const w = right - x;
-  const dashed = s.role;
-  const fill = s.role ? '#f8fafc' : (s.sub ? '#ffffff' : '#ffffff');
-  const stroke = s.sub ? '#e2e8f0' : '#cbd5e1';
-  let svg = s.role
-    ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" stroke="#cbd5e1" stroke-dasharray="5 4"/>`
-    : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" stroke="${stroke}"/>`;
-  svg += `<rect x="${x}" y="${y + 4}" width="3" height="${h - 8}" fill="${s.color}" opacity="0.9"/>`;
-  const nameColor = s.role ? '#64748b' : '#0f172a';
-  const fs = s.sub ? 12.5 : (s.head ? 13.5 : 14);
-  svg += `<text x="${x + 16}" y="${y + h / 2 + 5}" font-family="${SANS}" font-size="${fs}" font-weight="700" fill="${nameColor}">${s.name}</text>`;
-  svg += `<text x="${x + (s.sub ? 118 : 182)}" y="${y + h / 2 + 5}" font-family="${SANS}" font-size="${s.sub ? 12 : 13}" fill="#334155">${s.desc}</text>`;
-  bars.push(svg);
-  y += h + gap;
-});
+  <rect x="44" y="118" width="540" height="46" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5 4"/>
+  <rect x="44" y="122" width="3" height="38" fill="#94a3b8"/>
+  <text x="60" y="147" font-size="14" font-weight="700" fill="#64748b">载荷层（外部）</text>
+  <text x="210" y="147" font-size="12.5" fill="#334155">上面那一族协议栈整体——不解析、不操纵（我是被运的货）</text>
 
-const bottomY = y;
+  <rect x="44" y="170" width="540" height="48" rx="6" fill="#fff" stroke="#cbd5e1"/>
+  <rect x="44" y="174" width="3" height="40" fill="#f6b0c0"/>
+  <text x="60" y="200" font-size="14" font-weight="700" fill="#0f172a">服务接口面</text>
+  <text x="190" y="200" font-size="12.5" fill="#334155">向上承诺：怎么调我、带什么参数、承诺什么、上限多少</text>
 
-// 上下箭头（位置按首末行中心）
-const first = { top: 96, h: 46 };
-const lastH = 46;
-const lastTop = bottomY - lastH - gap;
+  <!-- 端际链路 group -->
+  <rect x="44" y="224" width="540" height="34" rx="6" fill="#fff" stroke="#e2e8f0"/>
+  <rect x="44" y="228" width="3" height="26" fill="#7c3aed"/>
+  <text x="60" y="246" font-size="13.5" font-weight="700" fill="#0f172a">端际链路</text>
+  <text x="150" y="246" font-size="12" fill="#475569">两端节点之间的逻辑链路；认领复用 → 裂成三个子层（不认领则只有这一格）</text>
 
-// 计算首末行位置（从布局回推）
-let fy = 96;
-const topRowY = fy + 46 / 2;
-let by = bottomY - gap - 46;
-const botRowY = by + 46 / 2;
+  <rect x="64" y="262" width="520" height="30" rx="5" fill="#ffffff" stroke="#f1f5f9"/>
+  <rect x="64" y="266" width="3" height="22" fill="#d97706"/>
+  <text x="80" y="281" font-size="12.5" font-weight="700" fill="#0f172a">端际单链路层</text>
+  <text x="190" y="281" font-size="11.5" fill="#475569">解复用后「这一条」自己的账：序号、密钥、窗口、重传</text>
 
-const arrowSvg = `
-  <line x1="${x0 - 24}" y1="${topRowY + 16}" x2="${x0 - 24}" y2="${topRowY - 14}" stroke="#94a3b8" stroke-width="1.6"/>
-  <path d="M ${x0 - 30} ${topRowY - 10} L ${x0 - 24} ${topRowY - 18} L ${x0 - 18} ${topRowY - 10}" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
-  <text x="${x0 - 24}" y="${topRowY + 30}" font-family="${SANS}" font-size="11" fill="#94a3b8" text-anchor="middle">上面</text>
+  <rect x="64" y="296" width="520" height="30" rx="5" fill="#ffffff" stroke="#f1f5f9"/>
+  <rect x="64" y="300" width="3" height="22" fill="#7c3aed"/>
+  <text x="80" y="315" font-size="12.5" font-weight="700" fill="#0f172a">端际复用层</text>
+  <text x="190" y="315" font-size="11.5" fill="#475569">按端际复用键（端到端不变）把承载分出多条本层通道</text>
 
-  <line x1="${x0 - 24}" y1="${botRowY - 16}" x2="${x0 - 24}" y2="${botRowY + 14}" stroke="#94a3b8" stroke-width="1.6"/>
-  <path d="M ${x0 - 30} ${botRowY + 10} L ${x0 - 24} ${botRowY + 18} L ${x0 - 18} ${botRowY + 10}" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
-  <text x="${x0 - 24}" y="${botRowY - 22}" font-family="${SANS}" font-size="11" fill="#94a3b8" text-anchor="middle">下面</text>
-`;
+  <rect x="64" y="330" width="520" height="30" rx="5" fill="#ffffff" stroke="#f1f5f9"/>
+  <rect x="64" y="334" width="3" height="22" fill="#0ea5a4"/>
+  <text x="80" y="349" font-size="12.5" font-weight="700" fill="#0f172a">端际聚合链路层</text>
+  <text x="190" y="349" font-size="11.5" fill="#475569">端到端收口：封装、校验（如 TCP 校验和）、整体增强</text>
 
-const captionSvg = `
-  <text x="${x0}" y="${bottomY + 28}" font-family="${SANS}" font-size="13" fill="#475569">
-    <tspan font-weight="700">顶层六格</tspan>：中间四格是本协议自己的活；上下两格是看出去的另一族栈——同一副骨架递归下去。
-  </text>
-  <text x="${x0}" y="${bottomY + 52}" font-family="${SANS}" font-size="13" fill="#475569">
-    站在谁的立场，就把谁放在<tspan font-weight="700">中间</tspan>；它看到的不是协议名，而是<tspan font-weight="700">一个服务、一条链路、一堆参数</tspan>。
-  </text>
-  <text x="${x0}" y="${bottomY + 76}" font-family="${SANS}" font-size="13" fill="#475569">
-    链路层认领复用 → 裂成三个子层（展开八格）；不认领复用（如 TLS、编码调制）→ 只有一格「<tspan font-weight="700">链路层</tspan>」（共六格）。
-  </text>
-`;
+  <rect x="44" y="368" width="540" height="46" rx="6" fill="#fff" stroke="#cbd5e1"/>
+  <rect x="44" y="372" width="3" height="38" fill="#2563eb"/>
+  <text x="60" y="395" font-size="14" font-weight="700" fill="#0f172a">网络层</text>
+  <text x="150" y="395" font-size="12.5" fill="#334155">转发与寻址：把一节节邻接链路串成端际链路</text>
 
-const svg = `
-<svg id="fig-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 604" width="${W}" height="604">
-  <rect x="0" y="0" width="${W}" height="604" fill="#ffffff"/>
-  <text x="${x0}" y="40" font-family="${SANS}" font-size="20" font-weight="700" fill="#0f172a">协议的通用层次：六个槽位</text>
-  <text x="${x0}" y="66" font-family="${SANS}" font-size="13" fill="#475569">同一副骨架，递归三圈；顶层六格——认领复用时链路层裂成三个子层（展开八格）。</text>
-  ${arrowSvg}
-  ${bars.join('\n  ')}
-  ${captionSvg}
-</svg>`;
+  <!-- 邻接链路 group -->
+  <rect x="44" y="422" width="540" height="34" rx="6" fill="#fff" stroke="#e2e8f0"/>
+  <rect x="44" y="426" width="3" height="26" fill="#0ea5a4"/>
+  <text x="60" y="444" font-size="13.5" font-weight="700" fill="#0f172a">邻接链路</text>
+  <text x="150" y="444" font-size="12" fill="#475569">直接相邻的同协议节点之间的一跳；认领复用 → 裂成三个子层（不认领则只有这一格）</text>
 
-document.getElementById('fig').innerHTML = svg;
-</script>
+  <rect x="64" y="460" width="520" height="30" rx="5" fill="#ffffff" stroke="#f1f5f9"/>
+  <rect x="64" y="464" width="3" height="22" fill="#d97706"/>
+  <text x="80" y="479" font-size="12.5" font-weight="700" fill="#0f172a">邻接单链路层</text>
+  <text x="190" y="479" font-size="11.5" fill="#475569">逐跳/逐条单链路自己的账：加密、认证、重传、流控</text>
+
+  <rect x="64" y="494" width="520" height="30" rx="5" fill="#ffffff" stroke="#f1f5f9"/>
+  <rect x="64" y="498" width="3" height="22" fill="#7c3aed"/>
+  <text x="80" y="513" font-size="12.5" font-weight="700" fill="#0f172a">邻接复用层</text>
+  <text x="190" y="513" font-size="11.5" fill="#475569">按逐跳复用键（VID、MPLS 外层标签、WDM λ 等）分出多条通道</text>
+
+  <rect x="64" y="528" width="520" height="30" rx="5" fill="#ffffff" stroke="#f1f5f9"/>
+  <rect x="64" y="532" width="3" height="22" fill="#0ea5a4"/>
+  <text x="80" y="547" font-size="12.5" font-weight="700" fill="#0f172a">邻接聚合链路层</text>
+  <text x="190" y="547" font-size="11.5" fill="#475569">逐跳收口：帧定界 / FCS、MACsec 的整链保护、EDFA / 色散补偿</text>
+
+  <rect x="44" y="568" width="540" height="48" rx="6" fill="#fff" stroke="#cbd5e1"/>
+  <rect x="44" y="572" width="3" height="40" fill="#34bdf3"/>
+  <text x="60" y="598" font-size="14" font-weight="700" fill="#0f172a">承载调用面</text>
+  <text x="190" y="598" font-size="12.5" fill="#334155">向下调用承载：按它声明的参数去调，不打听它怎么载</text>
+
+  <rect x="44" y="622" width="540" height="46" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5 4"/>
+  <rect x="44" y="626" width="3" height="38" fill="#94a3b8"/>
+  <text x="60" y="651" font-size="14" font-weight="700" fill="#64748b">承载层（外部）</text>
+  <text x="210" y="651" font-size="12.5" fill="#334155">下面那一族协议栈整体——知道它能载，不知道它怎么载</text>
+
+  <!-- ==== 无网络层 ==== -->
+  <text x="620" y="104" font-size="14.5" font-weight="700" fill="#0f172a">无网络层（内部一格链路层，不裂端际 / 邻接）</text>
+
+  <rect x="620" y="118" width="336" height="46" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5 4"/>
+  <rect x="620" y="122" width="3" height="38" fill="#94a3b8"/>
+  <text x="636" y="147" font-size="14" font-weight="700" fill="#64748b">载荷层（外部）</text>
+  <text x="636" y="160" font-size="10.5" fill="#64748b">（上面那一族协议栈整体）</text>
+
+  <rect x="620" y="170" width="336" height="48" rx="6" fill="#fff" stroke="#cbd5e1"/>
+  <rect x="620" y="174" width="3" height="40" fill="#f6b0c0"/>
+  <text x="636" y="199" font-size="14" font-weight="700" fill="#0f172a">服务接口面</text>
+
+  <rect x="620" y="224" width="336" height="34" rx="6" fill="#fff" stroke="#e2e8f0"/>
+  <rect x="620" y="228" width="3" height="26" fill="#0ea5a4"/>
+  <text x="636" y="246" font-size="13.5" font-weight="700" fill="#0f172a">链路层</text>
+  <text x="720" y="246" font-size="11.5" fill="#475569">认领复用 → 裂三子层；不认领一格</text>
+
+  <rect x="640" y="262" width="316" height="30" rx="5" fill="#ffffff" stroke="#f1f5f9"/>
+  <rect x="640" y="266" width="3" height="22" fill="#d97706"/>
+  <text x="656" y="281" font-size="12.5" font-weight="700" fill="#0f172a">单链路层</text>
+  <text x="750" y="281" font-size="11" fill="#475569">一条通道自己的账</text>
+
+  <rect x="640" y="296" width="316" height="30" rx="5" fill="#ffffff" stroke="#f1f5f9"/>
+  <rect x="640" y="300" width="3" height="22" fill="#7c3aed"/>
+  <text x="656" y="315" font-size="12.5" font-weight="700" fill="#0f172a">复用层</text>
+  <text x="750" y="315" font-size="11" fill="#475569">按复用键分出多条通道</text>
+
+  <rect x="640" y="330" width="316" height="30" rx="5" fill="#ffffff" stroke="#f1f5f9"/>
+  <rect x="640" y="334" width="3" height="22" fill="#0ea5a4"/>
+  <text x="656" y="349" font-size="12.5" font-weight="700" fill="#0f172a">聚合链路层</text>
+  <text x="750" y="349" font-size="11" fill="#475569">多条收口：封装 / 校验</text>
+
+  <rect x="620" y="368" width="336" height="48" rx="6" fill="#fff" stroke="#cbd5e1"/>
+  <rect x="620" y="372" width="3" height="40" fill="#34bdf3"/>
+  <text x="636" y="397" font-size="14" font-weight="700" fill="#0f172a">承载调用面</text>
+
+  <rect x="620" y="422" width="336" height="46" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5 4"/>
+  <rect x="620" y="426" width="3" height="38" fill="#94a3b8"/>
+  <text x="636" y="451" font-size="14" font-weight="700" fill="#64748b">承载层（外部）</text>
+
+  <text x="620" y="500" font-size="11.5" fill="#475569">例：TLS、编码调制（不认领复用，链路层只有一格）；</text>
+  <text x="620" y="520" font-size="11.5" fill="#475569">ESP、射频编码调制、频段复用（认领复用，链路层裂三子层）。</text>
+
+  <!-- notes -->
+  <line x1="44" y1="700" x2="956" y2="700" stroke="#e2e8f0"/>
+  <text x="44" y="726" font-size="12.5" font-weight="700" fill="#334155">要点：端际链路与邻接链路各自独立判断是否认领复用；认领的那一段裂成三个子层，不认领的不裂变。</text>
+  <text x="44" y="750" font-size="12.5" fill="#475569">服务接口面 / 承载调用面是接口面，不占处理槽位；上一行与下一行是载荷层 / 承载层两个角色（看向另一整条栈）。</text>
+  <text x="44" y="774" font-size="12" fill="#64748b">对外提交的那条链路（紧邻服务接口面下面的一格）有四种形态：链路层 / 单链路层 / 端际链路层 / 端际单链路层。</text>
+</svg>
 </body>
 </html>
