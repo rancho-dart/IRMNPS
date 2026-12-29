@@ -1535,10 +1535,10 @@
         };
 
         const LAYER_DATA = [
-            { id:"user", icon:"🧑‍💻", name:"应用层", badge:"调用者",
+            { id:"user", icon:"🧑‍💻", name:"浏览器（应用层）", badge:"调用者",
                 rows:[
-                    ["payload", "\n                    <span class=\"hl\">应用数据（业务数据）</span>\n                    <span class=\"dim\">（应用产生，对下层不透明的数据）</span>\n                    "],
-                    ["send", "\n                    <span class=\"iface-item\">\n                        <span class=\"iface-key\">规划</span>\n                        <span class=\"hl\">参数：URL（scheme / host / port / path）</span>\n                        <span class=\"hl\">参数：方法 / 请求头 / 请求体</span>\n                        <span class=\"dim\">（目标与端口由 URL 定）</span>\n                    </span>\n                    <span class=\"iface-item\">\n                        <span class=\"iface-key\">建链</span>\n                        <span class=\"hl\">调用 HTTP 服务接口</span>\n                        <span class=\"dim\">（HTTP 无连接，调用落在其接口上）</span>\n                    </span>\n                    <span class=\"iface-item\">\n                        <span class=\"iface-key\">通信</span>\n                        <span class=\"hl\">交付：应用数据</span>\n                        <span class=\"dim\">（下层当作不透明数据搬运）</span>\n                    </span>\n                    <span class=\"iface-item\">\n                        <span class=\"iface-key\">拆链</span>\n                        <span class=\"hl\">无</span>\n                        <span class=\"dim\">（连接生命周期归承载层）</span>\n                    </span>\n                    "]
+                    ["payload", "\n                    <span class=\"hl\">应用数据（网页 / 文件等）</span>\n                    <span class=\"dim\">（浏览器产生，对下层不透明的数据）</span>\n                    "],
+                    ["send", "\n                    <span class=\"iface-item\">\n                        <span class=\"iface-key\">规划</span>\n                        <span class=\"hl\">参数：URL（scheme / host / port / path）</span>\n                        <span class=\"hl\">参数：方法 / 请求头 / 请求体</span>\n                        <span class=\"dim\">（目标与端口由 URL 定）</span>\n                    </span>\n                    <span class=\"iface-item\">\n                        <span class=\"iface-key\">建链</span>\n                        <span class=\"hl\">调用 HTTP 服务接口</span>\n                        <span class=\"dim\">（HTTP 无连接，调用落在其接口上；浏览器也可调用 FTP 等其它应用协议）</span>\n                    </span>\n                    <span class=\"iface-item\">\n                        <span class=\"iface-key\">通信</span>\n                        <span class=\"hl\">交付：应用数据</span>\n                        <span class=\"dim\">（下层当作不透明数据搬运）</span>\n                    </span>\n                    <span class=\"iface-item\">\n                        <span class=\"iface-key\">拆链</span>\n                        <span class=\"hl\">无</span>\n                        <span class=\"dim\">（连接生命周期归承载层）</span>\n                    </span>\n                    "]
                 ]
             },
             { id:"app", icon:"📦", name:"HTTP层", badge:"超文本传输安全",
@@ -1816,7 +1816,7 @@
             if (!/^参数：/.test(el.textContent.trim())) el.classList.add('non-param');
         });
 
-        // 协议索引: 0=应用层(调用者), 1=HTTP层, 2=TLS层, 3=TCP, 4=IP, 5=以太网, 6=编码调制层, 7=光波层, 8=光纤层
+        // 协议索引: 0=浏览器(应用层·调用者), 1=HTTP层, 2=TLS层, 3=TCP, 4=IP, 5=以太网, 6=编码调制层, 7=光波层, 8=光纤层
 
         // ---------- 标尺：按当前协议的真实行结构动态生成 ----------
         // 不再维护固定的“八条分界线 / 九个标签”映射；每次悬停或复位时，
